@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hot Tub Elite Чехія</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap">
+<style>
+/* Layout: one reading column under a sticky chip nav. Cool snow neutrals, water-teal for structure, ember orange reserved for the client and for warnings. */
+:root {
+  --bg: #F1F5F6;
+  --surface: #FFFFFF;
+  --surface-2: #E6EDEF;
+  --fg: #12303A;
+  --muted: #4F6B75;
+  --line: #D0DCE0;
+  --water: #1F7A8C;
+  --water-ink: #17606F;
+  --water-soft: #D8EDF1;
+  --ember: #D4571F;
+  --ember-ink: #A63F10;
+  --ember-soft: #FBE4D8;
+  --good: #2A7A55;
+  --good-soft: #DCF0E6;
+  --font-display: "Unbounded", "Onest", system-ui, sans-serif;
+  --font-body: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B1A20;
+    --surface: #112730;
+    --surface-2: #17323D;
+    --fg: #E3EEF1;
+    --muted: #9DB5BD;
+    --line: #24424E;
+    --water: #5FC0D3;
+    --water-ink: #7FD0E0;
+    --water-soft: #123943;
+    --ember: #FF8A4C;
+    --ember-ink: #FFA574;
+    --ember-soft: #3A2418;
+    --good: #5BC49A;
+    --good-soft: #123A2B;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0B1A20;
+  --surface: #112730;
+  --surface-2: #17323D;
+  --fg: #E3EEF1;
+  --muted: #9DB5BD;
+  --line: #24424E;
+  --water: #5FC0D3;
+  --water-ink: #7FD0E0;
+  --water-soft: #123943;
+  --ember: #FF8A4C;
+  --ember-ink: #FFA574;
+  --ember-soft: #3A2418;
+  --good: #5BC49A;
+  --good-soft: #123A2B;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 72px;
+  -webkit-text-size-adjust: 100%;
+}
+a { color: var(--water-ink); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--ember); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3, h4 { text-wrap: balance; margin: 0; }
+p { margin: 0 0 12px; max-width: 68ch; }
+ul, ol { margin: 0; padding-left: 1.2em; }
+li { margin-bottom: 6px; }
+li:last-child { margin-bottom: 0; }
+.wrap { max-width: 920px; margin: 0 auto; }
+
+/* nav */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding-inline: max(16px, env(safe-area-inset-left, 0px));
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.topbar .wrap { display: flex; align-items: center; gap: 12px; height: 56px; }
+.navchips { display: flex; gap: 6px; overflow-x: auto; flex: 1; min-width: 0; scrollbar-width: none; }
+.navchips::-webkit-scrollbar { display: none; }
+.navchips a {
+  flex: none; padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 500;
+  color: var(--muted); text-decoration: none; border: 1px solid transparent; white-space: nowrap;
+}
+.navchips a:hover { color: var(--fg); border-color: var(--line); }
+.themebtn {
+  flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--surface); color: var(--fg); cursor: pointer; font-size: 16px; line-height: 1;
+}
+
+/* hero */
+.hero { position: relative; padding: 56px 0 40px; overflow: hidden; }
+.hero svg { position: absolute; right: -40px; top: 8px; width: 420px; max-width: 70%; color: var(--water); opacity: .22; pointer-events: none; }
+.eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 16px; position: relative; }
+.hero h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(30px, 6vw, 52px); line-height: 1.1; letter-spacing: -.01em; margin-bottom: 20px; position: relative; max-width: 14em; }
+.hero h1 em { font-style: normal; color: var(--ember-ink); }
+.lead { font-size: 19px; line-height: 1.55; max-width: 60ch; position: relative; }
+.passport { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0; margin-top: 32px; border-top: 1px solid var(--line); position: relative; }
+.passport div { padding: 14px 16px 0 0; }
+.passport dt { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.passport dd { margin: 2px 0 0; font-size: 15px; }
+.passport { margin-bottom: 0; }
+
+/* sections */
+.sec { padding: 48px 0 8px; }
+.sec > h2 { font-family: var(--font-display); font-weight: 500; font-size: clamp(22px, 3.6vw, 30px); line-height: 1.2; margin-bottom: 8px; }
+.sec > .sub { color: var(--muted); max-width: 62ch; margin-bottom: 24px; }
+h3 { font-size: 18px; font-weight: 700; margin: 28px 0 10px; }
+h4 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin: 20px 0 8px; }
+
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 760px) { .grid2, .grid3 { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; min-width: 0; }
+.card h3 { margin-top: 0; font-size: 17px; }
+.card p:last-child { margin-bottom: 0; }
+.tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; background: var(--water-soft); color: var(--water-ink); margin-bottom: 8px; }
+.tag.ember { background: var(--ember-soft); color: var(--ember-ink); }
+.tag.good { background: var(--good-soft); color: var(--good); }
+
+.note {
+  border: 1px solid var(--ember); background: var(--ember-soft); border-radius: 10px; padding: 14px 18px; margin: 20px 0;
+}
+.note strong { color: var(--ember-ink); }
+.note p:last-child { margin-bottom: 0; }
+.info { border: 1px solid var(--water); background: var(--water-soft); border-radius: 10px; padding: 14px 18px; margin: 20px 0; }
+.info p:last-child { margin-bottom: 0; }
+
+/* tables */
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); background: var(--surface-2); font-weight: 700; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.ours td { background: var(--ember-soft); }
+.small { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
+
+/* range chart */
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 18px 14px; }
+.crow { display: grid; grid-template-columns: minmax(104px, 200px) minmax(0, 1fr); gap: 12px; align-items: center; }
+.clabel { font-size: 14px; line-height: 1.25; }
+.clabel strong { display: block; font-weight: 600; }
+.clabel span { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.ctrack {
+  position: relative; height: 40px;
+  background:
+    linear-gradient(var(--line), var(--line)) 7.14% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--line), var(--line)) 25% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--line), var(--line)) 42.86% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--line), var(--line)) 60.71% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--line), var(--line)) 78.57% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--line), var(--line)) 96.43% 0 / 1px 100% no-repeat;
+}
+.bar { position: absolute; top: 11px; height: 18px; border-radius: 3px; background: var(--water); }
+.bar.ours { background: var(--ember); }
+.mark { position: absolute; top: 7px; width: 3px; height: 26px; background: var(--fg); border-radius: 1px; }
+.guide { position: absolute; top: 0; bottom: 0; left: 19.9%; width: 2px; background: var(--ember); opacity: .85; }
+.crow.axis { margin-bottom: 4px; }
+.crow.axis .ctrack { height: 22px; background: none; }
+.crow.axis .tick { position: absolute; top: 2px; transform: translateX(-50%); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 14px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend i { display: inline-block; }
+.legend .l-bar { width: 22px; height: 10px; border-radius: 2px; background: var(--water); }
+.legend .l-mark { width: 3px; height: 16px; background: var(--fg); }
+.legend .l-guide { width: 2px; height: 16px; background: var(--ember); }
+@media (max-width: 560px) { .crow { grid-template-columns: 96px minmax(0, 1fr); gap: 8px; } .chart { padding: 14px 12px 12px; } }
+
+/* two-segment columns */
+.seg { border-top: 4px solid var(--water); }
+.seg.b { border-top-color: var(--ember); }
+.seg h3 { font-size: 20px; }
+.seg .who { color: var(--muted); font-size: 14.5px; margin-bottom: 8px; }
+.qlist { list-style: none; padding: 0; }
+.qlist li { padding: 8px 12px; margin-bottom: 8px; border-left: 3px solid var(--line); background: var(--surface-2); border-radius: 0 6px 6px 0; font-size: 15px; }
+.qlist li b { display: block; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.checklist { list-style: none; padding: 0; }
+.checklist li { position: relative; padding-left: 28px; margin-bottom: 10px; }
+.checklist li::before { content: ""; position: absolute; left: 0; top: 5px; width: 16px; height: 16px; border: 2px solid var(--water); border-radius: 4px; }
+.pending { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .pending { grid-template-columns: minmax(0, 1fr); } }
+.pending div { border: 1px dashed var(--line); border-radius: 10px; padding: 14px 16px; color: var(--muted); }
+.pending strong { display: block; color: var(--fg); margin-bottom: 2px; }
+.src li { word-break: break-word; font-size: 14.5px; }
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <nav class="navchips" aria-label="Розділи">
+      <a href="#summary">Підсумок</a>
+      <a href="#site">Сайт клієнта</a>
+      <a href="#competitors">Конкуренти</a>
+      <a href="#ads">Реклама</a>
+      <a href="#gap">Сильні й слабкі</a>
+      <a href="#audience">ЦА</a>
+      <a href="#dna1">ДНК 1</a>
+      <a href="#dna2">ДНК 2</a>
+      <a href="#dna3">ДНК 3</a>
+      <a href="#dna4">ДНК 4</a>
+      <a href="#dna5">ДНК 5</a>
+      <a href="#angles">Кути</a>
+      <a href="#todo">Що перевірити</a>
+      <a href="#sources">Джерела</a>
+    </nav>
+    <button class="themebtn" id="themebtn" type="button" aria-label="Перемкнути тему" title="Перемкнути тему">◐</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section class="hero" id="top">
+  <svg viewBox="0 0 420 260" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+    <path d="M0 200 C60 170 100 230 160 200 S270 170 330 200 S400 220 420 205"/>
+    <path d="M0 170 C60 140 100 200 160 170 S270 140 330 170 S400 190 420 175"/>
+    <path d="M0 140 C60 110 100 170 160 140 S270 110 330 140 S400 160 420 145"/>
+    <path d="M0 110 C60 80 100 140 160 110 S270 80 330 110 S400 130 420 115"/>
+    <path d="M60 70 C50 50 75 40 65 20"/>
+    <path d="M130 80 C120 55 148 45 136 18"/>
+    <path d="M200 70 C190 50 215 38 205 14"/>
+  </svg>
+  <p class="eyebrow">Дослідження перед запуском реклами · Чехія · 12.11.2026</p>
+  <h1>Hot Tub Elite для чеського ринку: <em>ціна є, довіри поки нема</em></h1>
+  <p class="lead">Дров'яні балії клієнта вже продають в Чехії 5–6 активних гравців. Hot Tub Elite дешевший за конкурентів зі склопластиком і гідромасажем. Але в клієнта нема чеської версії, цін у Kč і чеського телефону.</p>
+  <dl class="passport">
+    <div><dt>Об'єкт</dt><dd>hottubelite.com, дров'яні балії</dd></div>
+    <div><dt>Ринок</dt><dd>Чехія, Meta Ads</dd></div>
+    <div><dt>Джерела</dt><dd>сайт клієнта, 7 сайтів конкурентів, Meta Ad Library (CZ)</dd></div>
+    <div><dt>Статус ЦА</dt><dd>гіпотези, даних про реальних покупців нема</dd></div>
+  </dl>
+</section>
+
+<section class="sec" id="summary">
+  <h2>Підсумок</h2>
+  <p class="sub">Чотири висновки, з яких випливає решта документа.</p>
+  <div class="grid2">
+    <div class="card"><span class="tag">Ринок</span><h3>Головний гравець amRelax</h3>
+      <p>Два шоуруми, доставка по Чехії. За запитом «koupací sud» у Meta Ad Library (CZ) він дає ≈13 з 46 активних оголошень. Поруч Relax Tub, Rychnov, koupacisudyavany, Saunyremes, Herold.</p></div>
+    <div class="card"><span class="tag ember">Ціна</span><h3>Приблизно на 40% дешевше</h3>
+      <p>Standard+ ≈68 тис. Kč проти 114 900 Kč за склопластик з гідро й аеромасажем в amRelax. Найближчий за ціною Relax Tub: 62–78 тис. Kč.</p></div>
+    <div class="card"><span class="tag">Довіра</span><h3>Для Чехії сайт не готовий</h3>
+      <p>Сайт польською, ціни в злотих, сторінки /cs і /cz віддають 404. Нема чеського телефону, шоуруму, відгуків із Чехії.</p></div>
+    <div class="card"><span class="tag">Сезон</span><h3>Конкуренти вже в зимі</h3>
+      <p>Зимові кампанії конкуренти запустили 29.10–10.11. Ми заходимо в розпал, тому вагатися зі стартом дорого.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="site">
+  <h2>Що клієнт продає зараз</h2>
+  <p class="sub">Дані зі сторінки hottubelite.com на 12.11.2026.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Пропозиція</h3>
+      <ul>
+        <li>Сайт польською, ціни в злотих. Сторінки /cs і /cz віддають 404.</li>
+        <li>Комплект Standard+: склопластикова вставка, зовнішня піч, труба 2 м, сходи, LED, гідромасаж 8 форсунок, аеромасаж 12, термокришка, композитний корпус.</li>
+        <li>Оплата при отриманні, доставка 7 днів.</li>
+        <li>Лічильник «залишилось 9 з 20» і один відгук.</li>
+      </ul>
+    </div>
+    <div class="note" style="margin:0">
+      <p><strong>Суперечність на сайті.</strong></p>
+      <p>У блоці переваг написано «дерево premium», а в комплекті «композитний корпус». Це треба уточнити в клієнта: від матеріалу залежить головний аргумент проти дерев'яних конкурентів.</p>
+    </div>
+  </div>
+  <h3>Лінійка й ціни в Kč</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Модель</th><th class="num">Ціна на сайті, zł</th><th class="num">≈ Kč</th><th>Коментар</th></tr></thead>
+      <tbody>
+        <tr><td>Standard, 205 см</td><td class="num">11 000 (було 13 800)</td><td class="num">63 800</td><td>акція</td></tr>
+        <tr class="ours"><td><strong>Standard+, 205 см</strong></td><td class="num">11 700 (було 14 800)</td><td class="num"><strong>67 900</strong></td><td>акція, головна на сайті</td></tr>
+        <tr><td>Premium, 205 см</td><td class="num">12 000</td><td class="num">69 600</td><td></td></tr>
+        <tr><td>Elite, 225 см</td><td class="num">12 500</td><td class="num">72 500</td><td></td></tr>
+        <tr><td>Elite+, 225 см</td><td class="num">13 500</td><td class="num">78 300</td><td></td></tr>
+        <tr><td>Prestiż, Ø 2,5 м</td><td class="num">19 950</td><td class="num">115 700</td><td>новинка</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">Курс 5,8 Kč за 1 zł орієнтовний, перевірте на день старту. Ціну для чеського покупця з ПДВ і доставкою клієнт ще не назвав.</p>
+</section>
+
+<section class="sec" id="competitors">
+  <h2>Конкуренти в Чехії</h2>
+  <p class="sub">Діапазони цін у Kč із ПДВ, дані з сайтів на 12.11.2026. Вертикальна лінія показує Standard+ (≈68 тис.).</p>
+
+  <div class="chart" role="img" aria-label="Діапазони цін конкурентів у тисячах крон. Hot Tub Elite від 63,8 до 115,7 тисячі, Standard+ близько 68 тисяч.">
+    <div class="crow axis"><div class="clabel"></div>
+      <div class="ctrack">
+        <span class="tick" style="left:7.14%">50</span><span class="tick" style="left:25%">75</span><span class="tick" style="left:42.86%">100</span><span class="tick" style="left:60.71%">125</span><span class="tick" style="left:78.57%">150</span><span class="tick" style="left:96.43%">175 тис. Kč</span>
+      </div></div>
+    <div class="crow"><div class="clabel"><strong>Hot Tub Elite</strong><span>≈63 800 – 115 700</span></div>
+      <div class="ctrack"><i class="guide"></i><i class="bar ours" style="left:17%;width:37.1%"></i></div></div>
+    <div class="crow"><div class="clabel"><strong>amRelax</strong><span>49 895 – 168 900</span></div>
+      <div class="ctrack"><i class="guide"></i><i class="bar" style="left:7.1%;width:85%"></i><i class="mark" style="left:53.5%"></i></div></div>
+    <div class="crow"><div class="clabel"><strong>Relax Tub</strong><span>55 000 – 97 000</span></div>
+      <div class="ctrack"><i class="guide"></i><i class="bar" style="left:10.7%;width:30%"></i></div></div>
+    <div class="crow"><div class="clabel"><strong>Rychnov</strong><span>≈67 900 – 131 000</span></div>
+      <div class="ctrack"><i class="guide"></i><i class="bar" style="left:19.9%;width:45.1%"></i></div></div>
+    <div class="crow"><div class="clabel"><strong>koupacisudyavany</strong><span>від 69 900 – 103 900</span></div>
+      <div class="ctrack"><i class="guide"></i><i class="bar" style="left:21.4%;width:24.3%"></i></div></div>
+    <div class="crow"><div class="clabel"><strong>Saunyremes</strong><span>59 290 – 78 650</span></div>
+      <div class="ctrack"><i class="guide"></i><i class="bar" style="left:13.8%;width:13.8%"></i></div></div>
+    <div class="crow"><div class="clabel"><strong>Domky-Herold</strong><span>99 900</span></div>
+      <div class="ctrack"><i class="guide"></i><i class="mark" style="left:42.8%"></i></div></div>
+    <div class="legend">
+      <span><i class="l-bar"></i>діапазон цін на сайті</span>
+      <span><i class="l-mark"></i>окрема модель (amRelax: склопластик, гідро+аеро, 114 900)</span>
+      <span><i class="l-guide"></i>Standard+ ≈68 тис.</span>
+    </div>
+  </div>
+
+  <h3>Хто що пропонує</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Конкурент</th><th>Що в пропозиції</th><th>Умови</th></tr></thead>
+      <tbody>
+        <tr><td><strong>amRelax</strong><br>amrelax.cz</td><td>9 моделей. Проста бочка 49 895, склопластик з гідро й аеромасажем 114 900, акрил і квадрат до 168 900. Смерека чи ThermoWood, піч із нержавіючої сталі AISI 316.</td><td>Шоуруми в Činěves і Lipník nad Bečvou. Доставка по Чехії, звичайно 1–7 днів. Оплата переказом або при отриманні. Інтернет-магазин на Shoptet.</td></tr>
+        <tr><td><strong>Relax Tub</strong><br>сайт на Google Sites</td><td>Склопластик із 6–12 форсунками, 55–97 тис. Найближчий до нас за комплектом і ціною.</td><td>Доставка «зазвичай безкоштовна». Схоже на роботу через дистриб'юторів.</td></tr>
+        <tr><td><strong>Kovovýroba Rychnov</strong></td><td>Зовнішня й вбудована піч, whirlpool чи jacuzzi як опція. ≈67 900–131 000 з ПДВ.</td><td>Монтаж у ціні (за рекламою). На замовлення 3–4 тижні. Безкоштовна доставка від 50 000 Kč.</td></tr>
+        <tr><td><strong>koupacisudyavany.cz</strong></td><td>12 моделей, вбудований нагрів 35 кВт, акрилова вставка, голландський гідромасаж. Від 69 900 до 103 900.</td><td>Доставка 9 Kč за км, монтаж безкоштовно, 3 тижні. Огляд за домовленістю.</td></tr>
+        <tr><td><strong>Saunyremes</strong></td><td>5 бочок з термодерева й ламінатною вставкою, 59 290–78 650. Форсунки й LED додатково, без цін.</td><td>Доставка окремо, близько 2 місяців, монтажу нема.</td></tr>
+        <tr><td><strong>Domky-Herold</strong></td><td>Естонська Hot Tub 200 Deluxe із вбудованою піччю, 99 900.</td><td>5 тижнів, магазин у Kutná Hora.</td></tr>
+        <tr><td><strong>Pop24.cz</strong></td><td>Реклама з обіцянкою «бочка за хорошу ціну» і гібридним нагрівом, форма заявки.</td><td>Схоже на збір заявок. Сайт не відкрився, перевірити окремо.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">Ціни Rychnov на сайті без ПДВ, значення із ПДВ порахував я (×1,21), між сторінками є розбіжності. У koupacisudyavany ціни «від». У Relax Tub відповідність цін моделям виведена з порядку на сторінці, перевірити перед цитуванням. Domky Sauny (PL) не конкурент: їхній чеський сайт доставляє лише по Польщі.</p>
+</section>
+
+<section class="sec" id="ads">
+  <h2>Що конкуренти кажуть у рекламі</h2>
+  <p class="sub">Meta Ad Library, Чехія, активні оголошення на 12.11.2026, пошук «koupací sud» (≈46 результатів) і «vířivka na dřevo» (≈4). Тексти переказані, дослівні фрази дивіться в бібліотеці за посиланням у джерелах.</p>
+  <div class="grid3">
+    <div class="card"><span class="tag">amRelax</span>
+      <p><strong>Дешева експлуатація на дровах, доставка по всій Чехії, шоуруми, технічні цифри.</strong></p>
+      <p>Одне з оголошень називає 16 гідромасажних і 12 аеромасажних форсунок, ThermoWood, піч AISI 316. Нові оголошення запущені 4–5 листопада.</p></div>
+    <div class="card"><span class="tag">Rychnov</span>
+      <p><strong>Голос власника: бочку купують «на літо», а потім сидять частіше взимку.</strong></p>
+      <p>Цитата з реклами: «Od září do dubna se v něm sedí víc než v létě». Ще: доставка й монтаж у ціні, відео 30 секунд.</p></div>
+    <div class="card"><span class="tag">Relax Tub</span>
+      <p><strong>Без посередників, пряма ціна від виробника, безкоштовна доставка.</strong></p>
+      <p>Три слова про довіру: «від виробника», «без комісій», «перевірена якість».</p></div>
+    <div class="card"><span class="tag">Domky-Herold</span>
+      <p><strong>Сад не лише на літо: бочка як зимовий ритуал.</strong></p>
+      <p>Зимова реклама з відео, розпродаж 1–15 листопада на сторінці сайту.</p></div>
+    <div class="card"><span class="tag">Pop24</span>
+      <p><strong>Збір заявок: «зекономите гроші й час» завдяки гібридному нагріву.</strong></p>
+      <p>Заявка без вказаної ціни. Вся обіцянка тримається на слові «ціна».</p></div>
+    <div class="card"><span class="tag good">Сусідній ринок</span>
+      <p><strong>Готелі, chaty, glamping продають проживання через бочку чи джакузі.</strong></p>
+      <p>Щонайменше 6 таких рекламодавців, серед них Dobčické rybníčky, Wellness chalupa Šindelka, Chata Barča. Це покупець (див. сегмент 4) і джерело мови для креативів.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="gap">
+  <h2>Де ми сильніші, де слабші</h2>
+  <div class="grid2">
+    <div class="card seg">
+      <span class="tag good">Сильні сторони</span>
+      <ul>
+        <li><strong>Ціна.</strong> Склопластик з гідро й аеромасажем за ≈68 тис. проти 114 900 в amRelax, тобто приблизно на 40% дешевше.</li>
+        <li><strong>Терміни.</strong> 7 днів проти 3–8 тижнів у більшості, тобто швидше за всіх, крім amRelax зі складу.</li>
+        <li><strong>Оплата при отриманні</strong> і комплектація в ціні: сходи, LED, термокришка, піч.</li>
+        <li><strong>Гарантія.</strong> Сайти, які я читав, не називають її терміну. Хто назве першим, виділиться.</li>
+      </ul>
+    </div>
+    <div class="card seg b">
+      <span class="tag ember">Слабкі сторони</span>
+      <ul>
+        <li>Нема чеської мови, Kč, телефону, шоуруму й референсів.</li>
+        <li>Бренд невідомий, а конкуренти грають на «Česká firma» і шоурумах.</li>
+        <li>Невідомо, чи ціна для Чехії включає доставку й ПДВ (в Польщі 23%, в Чехії 21%).</li>
+        <li>Матеріал корпусу заявлений суперечливо.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="audience">
+  <h2>Цільова аудиторія</h2>
+  <p class="sub">Чотири сегменти. Два з них розібрані глибоко в п'яти розділах ДНК клієнта, частини 1–5.</p>
+  <div class="info">
+    <p><strong>Застереження.</strong> Реальних даних про чеських покупців клієнта нема. Сегменти зібрані зі статей, реклами й сайтів конкурентів. Усе, що в лапках без посилання, я реконструював, люди так не казали.</p>
+  </div>
+  <h3>Ядро проблеми</h3>
+  <p>Людина хоче гарячу купіль у саду цілий рік. Електричне джакузі (vířivka) дороге в експлуатації й довго гріється, дерев'яна бочка вимагає догляду. За оцінкою автора arecenze.cz, електричне джакузі гріється до 8 годин і коштує 1 000–2 000 Kč на місяць, дрова виходять близько 600 Kč на місяць при двох купелях на тиждень. Нагрів дровами 1,5–2,5 години. Головна принада за тією ж статтею: незалежність від електрики. Форсунки все одно потребують 230 В, тому обіцяти «без електрики» не можна.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Сегмент</th><th>Хто</th><th>Біль</th><th>Кут</th><th>Статус</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1. Рахуючий власник</strong></td><td>Власник будинку з ділянкою, ≈35–55 (гіпотеза)</td><td>Рахунки за електрику, страх переплатити</td><td>Чесний розрахунок витрат на дрова</td><td><span class="tag good">розібрано</span></td></tr>
+        <tr><td><strong>2. Зимовий релакс</strong></td><td>Пари й компанії, що платять за wellness-вікенди, любителі сауни й моржування</td><td>Втома без ритуалу відпочинку, залежність від чужого календаря</td><td>Купіль, коли надворі мороз</td><td><span class="tag good">розібрано</span></td></tr>
+        <tr><td><strong>3. Сім'я</strong></td><td>Сім'я з дітьми, wellness вдома замість відпустки</td><td>Весь рік неможливо відпочити вдома</td><td>Сезон на 12 місяців, а не на 3, як у басейна</td><td><span class="tag">не розібрано</span></td></tr>
+        <tr><td><strong>4. Бізнес</strong></td><td>Chaty, glamping, пансіонати</td><td>Окупність, швидка доставка, легке чищення</td><td>Окрема воронка</td><td><span class="tag">не розібрано</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec" id="dna1">
+  <h2>ДНК клієнта, частина 1: ідентичність і цінності</h2>
+  <p class="sub">Два сегменти поруч. Переказ того, що можна вивести з джерел.</p>
+  <div class="grid2">
+    <div class="card seg">
+      <h3>Рахуючий власник</h3>
+      <p class="who">гіпотеза за статтями й ринком</p>
+      <h4>Хто</h4>
+      <p>Власник будинку із ділянкою в передмісті чи селі, ймовірно 35–55 років. Покупка на ≈60–70 тис. Kč вимагає стабільного доходу й власного двору. Дрова або піч для нього звичні.</p>
+      <h4>Самоназва</h4>
+      <p>«Господар», «кутіл» (гіпотеза). Імен не підбираю, даних нема.</p>
+      <h4>Хто вирішує</h4>
+      <p>Імовірно пара. Чоловік вивчає техніку: потужність печі, комін, скільки дров. Жінка дивиться на безпеку дітей, вигляд у саду, зручність. Перевірити на дзвінках.</p>
+      <h4>Гроші</h4>
+      <p>Велика покупка, але не меблі. Сприймає як вкладення в дім і здоров'я. Вибирає довго, порівнює сайти й чекає обґрунтування.</p>
+      <h4>Минулий вибір</h4>
+      <p>У чеських магазинах переважають надувні джакузі за 8–40 тис. Kč. Гіпотеза: частина сегмента мала надувну й розчарувалась, або дивиться на електричну й лякається рахунків.</p>
+      <h4>Світогляд</h4>
+      <p>Самодостатність, ощадливість, надійність, чесна ціна. Автор energozrouti.cz описує покупців як людей, які хочуть жити ближче до природи й менше витрачати електрики. Паливо можна збирати на власній ділянці.</p>
+      <h4>Ідентичність</h4>
+      <p>«Я розумний господар, мене не обдурити». Найболючіше відчуття, що переплатив або що його обманули.</p>
+      <h4>Мрія</h4>
+      <p>Вечір, холод, пара над водою, нічого не треба робити, і це не коштує ні нервів, ні зайвих рахунків.</p>
+    </div>
+    <div class="card seg b">
+      <h3>Зимовий релакс</h3>
+      <p class="who">гіпотеза за рекламою й сайтами</p>
+      <h4>Хто</h4>
+      <p>Пари й компанії друзів, які вже платять за wellness-вікенди, любителі сауни й моржування. Вік приблизно 30–50. Серед них, можливо, власники chata чи chalupa.</p>
+      <h4>Що підтверджує сегмент</h4>
+      <p>Багато чеських оголошень продають відпочинок із бочкою чи джакузі. Є окремі продукти для холоду: ochlazovací káď у Solid-Plast, Ice barrel у Kaufland. Rychnov пише в рекламі про те, що після першого року люди сидять у бочці частіше взимку.</p>
+      <h4>Хто вирішує</h4>
+      <p>Ініціатором часто стає той, хто вже був у chata з джакузі й хоче так само вдома. Гіпотеза.</p>
+      <h4>Гроші</h4>
+      <p>Платить за досвід, не за річ. Ціну треба порівнювати не з іншою бочкою, а з вартістю таких вікендів. Приклад: Šindelka пропонує 3 ночі за 15 000 Kč, але на 12 осіб. Для порівняння потрібен чесний розрахунок на двох-чотирьох.</p>
+      <h4>Світогляд</h4>
+      <p>Якість життя, «вміти відпочивати», зима не причина сидіти вдома. Про здоров'я в рекламі обережно: медичні обіцянки заборонені політикою Meta, а arecenze.cz попереджає про навантаження 39 °C на серце й тиск.</p>
+      <h4>Ідентичність</h4>
+      <p>«Я не марную час, я вмію відпочивати». Найбільший страх: купити річ, що стоятиме без діла.</p>
+      <h4>Мова сегмента</h4>
+      <p>Чеська реклама говорить про зупинку світу, потріскування вогню й гарячий чай. Це чужі тексти, лише як орієнтир тону, копіювати їх не можна.</p>
+    </div>
+  </div>
+  <h3>Головна різниця між сегментами</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th></th><th>Рахуючий власник</th><th>Зимовий релакс</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Купує</strong></td><td>розрахунок, незалежність</td><td>досвід, відчуття</td></tr>
+        <tr><td><strong>Боїться</strong></td><td>переплатити, обману</td><td>що стоятиме без діла</td></tr>
+        <tr><td><strong>Переконує</strong></td><td>цифри, витрати, умови</td><td>атмосфера, зима, ритуал</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec" id="dna2">
+  <h2>ДНК клієнта, частина 2: болі, страхи, тригери</h2>
+  <p class="sub">Фрази в лапках без посилання реконструйовані, люди так не казали. Страхи потрібні, щоб знати, на що відповідати, а не щоб лякати в рекламі.</p>
+
+  <h3 style="margin-top:8px">Сегмент 1: Рахуючий власник</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0">Чотири проблеми</h4>
+      <ol>
+        <li><strong>Електричне джакузі дороге й довго гріється.</strong> Тригер: рахунок, розмова із сусідом, стаття. Спроба: надувне джакузі. Міф: «воно завжди дороге в утриманні».</li>
+        <li><strong>Хочу купатися взимку, а більшість варіантів літні.</strong> Тригер: перший мороз, гості в chata з бочкою.</li>
+        <li><strong>Страшно помилитись із продавцем.</strong> ceskestavby.cz радить не купувати в «hobby marketech» і питати, звідки дерево. Міф: «що дешевше, то гірше», «польське значить без сервісу».</li>
+        <li><strong>Незрозуміло, скільки це коштує насправді.</strong> Rychnov показує ціни без ПДВ, koupacisudyavany пише «від», Saunyremes не включає доставку й форсунки.</li>
+      </ol>
+      <h4>П'ять емоцій</h4>
+      <ol>
+        <li>Роздратування від рахунків і «шумного» ринку.</li>
+        <li>Недовіра, готовність шукати підступ.</li>
+        <li>Страх переплатити або купити не те.</li>
+        <li>Передчуття задоволення.</li>
+        <li>Бажана емоція: спокійна гордість «я розумно купив».</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">П'ять страхів</h4>
+      <ol>
+        <li>«Переплатив, а сусід купив таке ж дешевше».</li>
+        <li>«Бочка стоятиме, бо щоразу гріти дві години й носити дрова».</li>
+        <li>«Продавець із Польщі зникне, і взимку нікому дзвонити» (гіпотеза).</li>
+        <li>«Сусіди скаржитимуться на дим» (гіпотеза, чеські правила не перевіряв).</li>
+        <li>«Вода позеленіє, а я не знаю, що робити».</li>
+      </ol>
+      <h4>Як страхи б'ють по стосунках</h4>
+      <ul>
+        <li><strong>Партнер:</strong> «я ж казала/казав, треба було взяти перевірене».</li>
+        <li><strong>Діти:</strong> «а коли ми в ній купатимемось?», а відповіді нема.</li>
+        <li><strong>Друзі:</strong> підколки «купив іграшку».</li>
+        <li><strong>Сусіди:</strong> розмова через паркан про дим.</li>
+        <li><strong>Батьки:</strong> «за ці гроші можна було ремонт зробити».</li>
+      </ul>
+    </div>
+  </div>
+  <h4>Болісні фрази від оточення</h4>
+  <ul class="qlist">
+    <li><b>Партнерка, з турботою</b>«Ти ж казав, що порахуєш усе. Скільки нам коштуватимуть дрова?»</li>
+    <li><b>Друг</b>«Бочка взимку? Ти там замерзнеш, поки вилізеш».</li>
+    <li><b>Батько</b>«Дров не напасешся, ти ще й палити будеш?»</li>
+    <li><b>Сусід, недоброзичливо</b>«Тільки щоб мені дим у вікна не йшов».</li>
+    <li><b>Колега</b>«Купив у Польщі? І хто тобі це ремонтуватиме?»</li>
+  </ul>
+  <h4>Болісні ситуації</h4>
+  <div class="grid2">
+    <div class="card"><h3>Рахунок за електрику</h3><p>Вечір, приходить рахунок. Він читає статтю про джакузі, там оцінка 15 тисяч у рік на електрику (arecenze, оцінка автора). Думка: «а ми ще й не купили». Це момент, коли шукає альтернативу.</p></div>
+    <div class="card"><h3>Перший сніг</h3><p>Дивиться у вікно на порожній сад як на шматок землі, що півроку «не працює». Чує від знайомого, що той купається, коли −5.</p></div>
+    <div class="card"><h3>Гості в chata</h3><p>Побував у друзів, де була бочка. Повернувся додому, а вдома звичайний вечір. Порівняння з тими, хто вже «вміє жити», болить.</p></div>
+    <div class="card"><h3>Порівняння ціни</h3><p>Відкрив чотири сайти й побачив ціни, що не складаються в одну суму. За годину розгубився: «або надто дорого, або надто підозріло».</p></div>
+  </div>
+
+  <h3 style="margin-top:40px">Сегмент 2: Зимовий релакс</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0">Чотири проблеми</h4>
+      <ol>
+        <li><strong>Втома без ритуалу відпочинку.</strong> Тригер: передріздвяна метушня, кінець напруженого місяця.</li>
+        <li><strong>Відпочинок = виїзд, бронювання, календар.</strong> Тригер: повернення з wellness-вікенду. Конкуренти прямо б'ють у це: бочка вдома у будь-який момент.</li>
+        <li><strong>Бочку куплять на літо, а потім вона стоїть.</strong> Це найточніший інсайт ринку. За рекламою Rychnov, більшість приходить із думкою, що бочка на весну й літо, а через рік каже зворотне.</li>
+        <li><strong>Незрозуміло, що вибрати.</strong> Усі сайти показують схожі фото. Різниця між піччю, вставкою й форсунками не очевидна.</li>
+      </ol>
+      <h4>П'ять емоцій</h4>
+      <ol>
+        <li>Втома, яку не змиває вихідний.</li>
+        <li>Провина за «знову не відпочиваю».</li>
+        <li>Передчуття: гаряча вода, пара, тиша.</li>
+        <li>Сором за «дорогу іграшку», що стоятиме без діла.</li>
+        <li>Бажана емоція: спокій, «я нарешті зупинилась».</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">П'ять страхів</h4>
+      <ol>
+        <li>«Купимо й не користуватимемось, як ту біговельну доріжку».</li>
+        <li>«Гріти дві години, це не ввечері після роботи» (нагрів 1,5–2,5 год за energozrouti.cz).</li>
+        <li>«Вийти з гарячої води в мороз, це перепад» (гіпотеза).</li>
+        <li>«Жар для серця й тиску» (arecenze.cz прямо попереджає).</li>
+        <li>«Я витратила гроші на розкіш, а не на те, що потрібно».</li>
+      </ol>
+      <h4>Як страхи б'ють по стосунках</h4>
+      <ul>
+        <li><strong>Партнер:</strong> «ми ж це не будемо використовувати».</li>
+        <li><strong>Діти:</strong> «а коли ми там сидітимемо?».</li>
+        <li><strong>Подруга:</strong> «краще б поїхали на вікенд у chalupu».</li>
+        <li><strong>Колеги:</strong> «бочка це модна штука на рік».</li>
+        <li><strong>Рідні:</strong> «навіщо тобі ще одна річ у саду?».</li>
+      </ul>
+    </div>
+  </div>
+  <h4>Болісні фрази від оточення</h4>
+  <ul class="qlist">
+    <li><b>Партнер, доброзичливо</b>«Давай краще поїдемо кудись, а не купуватимемо».</li>
+    <li><b>Подруга</b>«У мене така ж є, першого місяця користувались, а потім стоїть».</li>
+    <li><b>Мати</b>«Ти ще й дрова будеш носити?»</li>
+    <li><b>Знайомий, з усмішкою</b>«Бочка? Це для хіпстерів».</li>
+    <li><b>Колега</b>«Скільки це коштує? Ти зарплату на це витратиш?»</li>
+  </ul>
+  <h4>Болісні ситуації</h4>
+  <div class="grid2">
+    <div class="card"><h3>Після wellness-вікенду</h3><p>Повернулись із chata, де був гарячий сад і тиша. Понеділок, робота, вдома звичайний сад. Контраст болить: «треба так жити постійно, а не раз на пів року».</p></div>
+    <div class="card"><h3>Передріздвяна гонитва</h3><p>Список справ довгий, вихідних нема. Думка: «мені потрібен момент, коли ніхто нічого не вимагає».</p></div>
+    <div class="card"><h3>Бронювання</h3><p>Шукає вільний термін для chata, а вільних нема або дорого. «Чому я залежу від чужого календаря?»</p></div>
+    <div class="card"><h3>Купа однакових сайтів</h3><p>Три вечори порівнює бочки. Усе схоже, нічого не ясно. Здається, що вибрати неможливо, і відкладає на «потім».</p></div>
+  </div>
+</section>
+
+<section class="sec" id="dna3">
+  <h2>ДНК клієнта, частина 3: бар'єри, міфи, минулий досвід</h2>
+  <p class="sub">Чому людина застрягла між «хочу» і «купила». Фрази в лапках без посилання реконструйовані. Що з джерел, а що гіпотеза, позначено в тексті.</p>
+
+  <h3 style="margin-top:8px">Сегмент 1: Рахуючий власник</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0">Чотири перешкоди</h4>
+      <ol>
+        <li><strong>Не вірить розрахункам продавців.</strong> Ціни показують по-різному: без ПДВ, «від», без доставки. Виправдання: «ще понаглядаю до весни». Повертається назад: порівняв сайти, втомився, закрив вкладки.</li>
+        <li><strong>Не знає, скільки часу й дров піде.</strong> Нагрів 1,5–2,5 години (energozrouti.cz) він уявляє як щовечірню роботу. Виправдання: «подивлюсь, як вийде у знайомих».</li>
+        <li><strong>Не може перевірити продавця з іншої країни.</strong> Нема шоуруму й відгуків із Чехії. Виправдання: «колись підʼїду, подивлюсь».</li>
+        <li><strong>Нема згоди партнера.</strong> Партнер боїться витрат і диму. Виправдання: «ще обговоримо».</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">У що він упирається</h4>
+      <ul>
+        <li><strong>Страх сильніший за бажання:</strong> переплатити й виглядати необачним.</li>
+        <li><strong>Помилка, яку боїться повторити:</strong> дешева покупка, що вийшла з ладу (гіпотеза).</li>
+        <li><strong>Де здається:</strong> на порівнянні цін і на слові «доставка окремо».</li>
+        <li><strong>Що заважає довіряти:</strong> різні форми цін і стільки ж слів «акція» й «за вигідною ціною» у рекламі.</li>
+        <li><strong>Паттерн:</strong> шукає розрахунок, не атмосферу, а коли його нема, відкладає.</li>
+      </ul>
+    </div>
+  </div>
+  <h4>П'ять міфів</h4>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Міф</th><th>Що відбувається насправді</th></tr></thead>
+      <tbody>
+        <tr><td>«Дорого значить якісно, дешево значить халтура».</td><td>У конкурентів за схожі за виглядом бочки просять від 49 895 до 168 900 Kč. Різницю роблять матеріал вставки, піч і форсунки, не лише бренд. Порівнювати треба комплектацію.</td></tr>
+        <tr><td>«На дровах експлуатація безкоштовна».</td><td>Дрова мають ціну, а форсунки й насос потребують 230 В (energozrouti.cz). Обіцянка «без електрики» зруйнує довіру.</td></tr>
+        <tr><td>«Для зими потрібне тільки електричне джакузі».</td><td>Бочки з дровами працюють узимку, на цьому будують рекламу Rychnov і amRelax.</td></tr>
+        <tr><td>«Польське значить без сервісу».</td><td>Залежить від клієнта. Поки нема чеського контакту й гарантії, це правда на рівні сприйняття.</td></tr>
+        <tr><td>«Куплю дешеву надувну, перевірю, чи буду користуватись».</td><td>Надувне джакузі й стаціонарна бочка поводяться по-різному. Результат такого тесту на бочку не переноситься (гіпотеза).</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h4>Що пробував у минулому</h4>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Варіант</th><th>Що подобалось</th><th>Що ні</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Надувне джакузі</strong><br><span class="small">8–40 тис. Kč у Datart і Hornbach</span></td><td>Ціна, швидко поставив.</td><td>Відчуття тимчасового, нагрів і електрика, зиму не покриває (гіпотеза).</td></tr>
+        <tr><td><strong>Електричне джакузі</strong></td><td>Комфорт, кнопка «увімкнути».</td><td>До 8 годин нагріву, рахунки 1 000–2 000 Kč на місяць (оцінка автора arecenze.cz).</td></tr>
+        <tr><td><strong>Самоділ з IBC-контейнера</strong><br><span class="small">опис у denik.cz, ≈7 500 Kč</span></td><td>Дешево, сам контролюєш.</td><td>Довго, вигляд, не довів до кінця (за описом автора).</td></tr>
+        <tr><td><strong>Бочка в гостях у знайомих</strong></td><td>Враження, «хочу так само».</td><td>Не зрозуміло, скільки це коштує й скільки догляду (гіпотеза).</td></tr>
+        <tr><td><strong>Нічого не робив</strong></td><td>Гроші на місці.</td><td>Зима проходить, сад «не працює».</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h4>Чого він не хоче робити</h4>
+  <ul class="qlist">
+    <li><b>Розбиратися</b>«Не хочу годинами розбиратися, що мені підсунули в розрахунку».</li>
+    <li><b>Платити наперед</b>«Не хочу переказувати гроші чужій фірмі, яку потім не знайду».</li>
+    <li><b>Дрова щовечора</b>«Не хочу щоразу возитися з дровами й розпалом».</li>
+    <li><b>Сваритись із сусідами</b>«Не хочу, щоб через дим на мене скаржились».</li>
+    <li><b>Піддаватись тиску</b>«Не хочу, щоб мені тиснули, що залишилось дві штуки».</li>
+  </ul>
+
+  <h3 style="margin-top:40px">Сегмент 2: Зимовий релакс</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0">Чотири перешкоди</h4>
+      <ol>
+        <li><strong>Не вірить, що користуватиметься.</strong> Він бачив чужі речі, що стоять без діла. Виправдання: «спершу подивимось, як піде цього року».</li>
+        <li><strong>Нагрів дві години.</strong> «Це не після роботи». Рішення відкладає на «коли буде час».</li>
+        <li><strong>Паралізований вибором.</strong> Десятки схожих бочок, різницю не бачить. Виправдання: «після свят».</li>
+        <li><strong>Сором за «іграшку».</strong> Партнер і компанія не готові вкладати в розкіш.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">У що він упирається</h4>
+      <ul>
+        <li><strong>Страх сильніший за бажання:</strong> купити й не користуватись.</li>
+        <li><strong>Помилка, яку боїться повторити:</strong> річ, що стоїть без діла (приклад із побуту, не з даних).</li>
+        <li><strong>Де здається:</strong> коли треба вибирати між піччю, вставкою й форсунками.</li>
+        <li><strong>Що заважає довіряти:</strong> усі сайти показують однакові красиві фото без розкладу використання.</li>
+        <li><strong>Паттерн:</strong> шукає відчуття, а коли побачить складність (догляд, вода), відкладає.</li>
+      </ul>
+    </div>
+  </div>
+  <h4>П'ять міфів</h4>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Міф</th><th>Що відбувається насправді</th></tr></thead>
+      <tbody>
+        <tr><td>«Бочка це літня річ».</td><td>За рекламою Rychnov, люди купують «на літо», а через рік кажуть, що сидять частіше з вересня по квітень. Це найсильніший інсайт ринку.</td></tr>
+        <tr><td>«Це спонтанний відпочинок».</td><td>Нагрів 1,5–2,5 години, тому це ритуал: запустили нагрів до вечері й чекаєте. Це треба сказати чесно.</td></tr>
+        <tr><td>«Краще щоразу їздити в chata, ніж купувати».</td><td>Залежить від частоти. Для чесного порівняння треба рахувати вартість одного використання. Приклад із ринку: Šindelka пропонує 3 ночі за 15 000 Kč, але на 12 осіб.</td></tr>
+        <tr><td>«Гаряча вода взимку небезпечна при виході на мороз».</td><td>Вирішується організацією: халат, коротка дорога до будинку. Людям із проблемами серця й тиску arecenze.cz радить обмежити час і порадитись із лікарем.</td></tr>
+        <tr><td>«Усі бочки однакові».</td><td>Різниця є: вбудована чи зовнішня піч, склопластик чи акрил, форсунки. Це треба показати простою схемою.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h4>Що пробував у минулому</h4>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Варіант</th><th>Що подобалось</th><th>Що ні</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Wellness-вікенд у chata чи chalupa</strong></td><td>Тиша, гаряча вода, відсутність справ.</td><td>Дорого, залежність від календаря, один раз на кілька місяців.</td></tr>
+        <tr><td><strong>Сауна чи спа поза домом</strong></td><td>Ритуал, соціальний простір.</td><td>Дорога, час на дорогу, чужі люди (гіпотеза).</td></tr>
+        <tr><td><strong>Холодна купіль, моржування</strong><br><span class="small">на ринку є ochlazovací káď і Ice barrel</span></td><td>Бадьорість, відчуття «я це можу».</td><td>Лише холод, нема тепла, потрібен сезон і сила волі (гіпотеза).</td></tr>
+        <tr><td><strong>Надувне джакузі влітку</strong></td><td>Дешево, швидко.</td><td>Сезон закінчився, стоїть складене (гіпотеза).</td></tr>
+        <tr><td><strong>Ванна вдома зі свічками</strong></td><td>Безкоштовно, щодня.</td><td>Нема природи, нема «зупинки світу» (гіпотеза).</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h4>Чого вона не хоче робити</h4>
+  <ul class="qlist">
+    <li><b>Купувати на місяць</b>«Не хочу купувати те, що за місяць набридне».</li>
+    <li><b>Півдня гріти воду</b>«Не хочу півдня грітись заради однієї купелі».</li>
+    <li><b>Відповідати за воду</b>«Не хочу відповідати за воду, як за басейн».</li>
+    <li><b>Витрачати вікенди</b>«Не хочу витрачати вікенди на монтаж і ремонт».</li>
+    <li><b>Слухати «я ж казав»</b>«Не хочу, щоб партнер потім казав "я ж казав"».</li>
+  </ul>
+</section>
+
+<section class="sec" id="dna4">
+  <h2>ДНК клієнта, частина 4: трансформація й заперечення ринку</h2>
+  <p class="sub">Яким буде життя після покупки, що ринок має побачити, щоб повірити, і чого він боїться за поверхневими запереченнями.</p>
+
+  <h3 style="margin-top:8px">Сегмент 1: Рахуючий власник</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0">П'ять ідеальних результатів</h4>
+      <ol>
+        <li>Знаю точну суму до останньої крони, з доставкою й ПДВ.</li>
+        <li>Рахунок за експлуатацію без шоку, і я його заздалегідь порахував.</li>
+        <li>Бочка приїхала в названий день, піч, сходи й кришка вже в комплекті.</li>
+        <li>Є чеський номер, на який відповідають, і я знаю, кому дзвонити взимку.</li>
+        <li>Перший вечір: вода 38–40 °C, навколо сніг, нічого не треба робити.</li>
+      </ol>
+      <h4>Як зміняться стосунки</h4>
+      <ul>
+        <li><strong>Партнер:</strong> визнає, що вибір був розумним.</li>
+        <li><strong>Діти:</strong> у них з'являється місце, куди вони самі просяться.</li>
+        <li><strong>Друзі:</strong> питають, скільки це коштує й як вийшло.</li>
+        <li><strong>Сусіди:</strong> нема розмов про дим.</li>
+        <li><strong>Гроші:</strong> відчуття «я порахував, мене не обдурили».</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">Що ринок має побачити</h4>
+      <ul>
+        <li>Чеський телефон і людину, яка відповідає чеською.</li>
+        <li>Ціну з доставкою й ПДВ в одному рядку.</li>
+        <li>Склад комплекту списком.</li>
+        <li>Відео реального монтажу в чеському дворі.</li>
+        <li>Відгуки покупців із Чехії (поки їх нема, треба зібрати перших).</li>
+        <li>Гарантію з терміном і відповіддю на питання «що, якщо зламається взимку».</li>
+      </ul>
+      <h4>Що він втрачає, відкладаючи</h4>
+      <p>Ще одну зиму без бочки. Грошову втрату я не рахую, бо вона залежить від того, чи реальна експлуатація дешевша за альтернативу. Це треба показати розрахунком клієнта.</p>
+      <h4>Що має відпустити</h4>
+      <p>Ілюзію, що найдешевше найкраще, і звичку ще місяць порівнювати «про всяк випадок».</p>
+      <h4>Кого винить</h4>
+      <p>Продавців, які обіцяють багато, ціни на енергію, а в глибині себе: «міг порівняти раніше».</p>
+    </div>
+  </div>
+  <h4>Післятрансформаційні фрази від оточення</h4>
+  <ul class="qlist">
+    <li><b>Друг</b>«Скільки вона тобі коштує на місяць?»</li>
+    <li><b>Партнерка</b>«Ти розумно зробив, а я боялась».</li>
+    <li><b>Сусід</b>«Можна до вас у суботу? Дим не заважає».</li>
+    <li><b>Батько</b>«Ти ж казав, що вийде дорого, а виявилось нормально».</li>
+    <li><b>Колега</b>«Де купував? Дай контакт».</li>
+  </ul>
+  <h4>Пʼять заперечень і страх за ними</h4>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Заперечення</th><th>Прихований страх</th><th>Що він насправді має на увазі</th></tr></thead>
+      <tbody>
+        <tr><td>«Це підозріло дешево».</td><td>Купити те, що зламається, а продавець зникне.</td><td>Покажіть, чому ціна така, і чим ризик закритий.</td></tr>
+        <tr><td>«Продавець із Польщі, хто мені це ремонтуватиме?»</td><td>Лишитись сам на сам із проблемою взимку.</td><td>Дайте чеський контакт і конкретний порядок обслуговування.</td></tr>
+        <tr><td>«Скільки реально піде дров і часу?»</td><td>Що експлуатація складніша й дорожча за обіцяну.</td><td>Дайте чесний розрахунок, а не слово «вигідно».</td></tr>
+        <tr><td>«Куди це ставити, а як із сусідами?»</td><td>Конфлікт і невідомі правила.</td><td>Дайте коротку пам'ятку: де ставити, який комін, що перевірити.</td></tr>
+        <tr><td>«Я ще порівняю з amRelax».</td><td>Помилитись, коли поруч «відомий» варіант.</td><td>Дайте таблицю порівняння за тими ж критеріями.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="margin-top:40px">Сегмент 2: Зимовий релакс</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0">П'ять ідеальних результатів</h4>
+      <ol>
+        <li>У п'ятницю я запустила нагрів, поки готувала вечерю, і о сьомій купіль готова.</li>
+        <li>Зимова купіль стала регулярним ритуалом, а не подією.</li>
+        <li>Вихідні починаються вдома, без бронювань і дороги.</li>
+        <li>Гості кажуть про наш сад, а не про сусідський.</li>
+        <li>Мені не соромно за покупку, бо ми нею користуємось.</li>
+      </ol>
+      <h4>Як зміняться стосунки</h4>
+      <ul>
+        <li><strong>Партнер:</strong> погоджується, що це було доречно.</li>
+        <li><strong>Діти:</strong> вимагають «ще один вечір».</li>
+        <li><strong>Подруги:</strong> просяться на вечір.</li>
+        <li><strong>Колеги:</strong> питають, де ти так відпочиваєш.</li>
+        <li><strong>Гроші:</strong> відчуття, що витрачено на життя, не на річ.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">Що ринок має побачити</h4>
+      <ul>
+        <li>Відео зимового вечора: пара над водою, звичайні люди, без пафосу.</li>
+        <li>Відгуки тих, хто користується взимку.</li>
+        <li>Простий розклад: коли запускати нагрів, скільки він триває.</li>
+        <li>Пояснення про догляд за водою без жаху.</li>
+        <li>Схема відмінностей між піччю, вставкою й форсунками.</li>
+      </ul>
+      <h4>Що вона втрачає, відкладаючи</h4>
+      <p>Ще одну зиму бронювань і вікендів у чужій chata. «Вікенди йдуть, а ритуалу нема».</p>
+      <h4>Що має відпустити</h4>
+      <p>Ідею, що відпочивати можна тільки поза домом, і ідею, що купувати можна лише коли все ідеально продумано.</p>
+      <h4>Кого винить</h4>
+      <p>Себе («не вмію відпочивати»), графік, ціни на wellness-вікенди.</p>
+    </div>
+  </div>
+  <h4>Післятрансформаційні фрази від оточення</h4>
+  <ul class="qlist">
+    <li><b>Подруга</b>«Ви справді користуєтесь нею цілий рік?»</li>
+    <li><b>Партнер</b>«Завтра як прийду, запускаю нагрів».</li>
+    <li><b>Знайомі</b>«Можна ми теж таку?»</li>
+    <li><b>Мати</b>«Ти виглядаєш відпочилою».</li>
+    <li><b>Колега</b>«Де ти так відпочиваєш?»</li>
+  </ul>
+  <h4>Пʼять заперечень і страх за ними</h4>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Заперечення</th><th>Прихований страх</th><th>Що вона насправді має на увазі</th></tr></thead>
+      <tbody>
+        <tr><td>«Ми не будемо цим користуватись».</td><td>Соромитись за покупку.</td><td>Покажіть реальні історії зимового використання.</td></tr>
+        <tr><td>«Забагато мороки з нагрівом і водою».</td><td>Що відпочинок обернеться роботою.</td><td>Дайте простий розклад і короткий догляд.</td></tr>
+        <tr><td>«Це для літа».</td><td>Купити сезонну річ.</td><td>Дайте інсайт ринку: люди сидять частіше з вересня по квітень.</td></tr>
+        <tr><td>«Дорого за іграшку».</td><td>Відчути провину за розкіш.</td><td>Покажіть вартість одного використання порівняно з вікендом у chata.</td></tr>
+        <tr><td>«Не знаю, яку обрати».</td><td>Вибрати не те.</td><td>Дайте простий вибір із двох-трьох моделей і підказку.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec" id="dna5">
+  <h2>ДНК клієнта, частина 5: тригери покупки й механіка впливу</h2>
+  <p class="sub">Що штовхає до замовлення, що відбувається в голові перед оплатою і як побудувати оголошення, сторінку й шлях до дзвінка. Усе, що залежить від даних клієнта, позначено.</p>
+  <div class="info">
+    <p><strong>Про дефіцит і терміни.</strong> Лічильник залишку чи дедлайн працюють тільки якщо вони справжні. «Замовте до дати, щоб отримати до свят» можна писати лише коли клієнт підтвердив реальні терміни доставки в Чехію.</p>
+  </div>
+
+  <h3 style="margin-top:20px">Сегмент 1: Рахуючий власник</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0">Фінальна крапля</h4>
+      <ul>
+        <li>Рахунок за електрику або розмова з власником, що користується бочкою.</li>
+        <li>Перший мороз, який нагадує, що сад «спить».</li>
+        <li>Нарешті зрозуміла кінцева ціна.</li>
+      </ul>
+      <h4>Сильні емоції</h4>
+      <p>Тверезий розрахунок і полегшення. Трохи заздрощів до друга, що вже користується.</p>
+      <h4>Чарівний момент</h4>
+      <p>Коли бачить розрахунок «скільки на місяць» поруч із джакузі й чеський телефон відповідає на питання про сервіс.</p>
+      <h4>Точки неповернення</h4>
+      <ol>
+        <li>Розмова, де за десять хвилин відповіли на всі питання (піч, комін, дрова, сусіди) і назвали остаточну ціну.</li>
+        <li>Підтверджене «встигнемо до сильних морозів» (тільки якщо правда).</li>
+        <li>Відео чи відгук людини в Чехії з таким же будинком.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">Як виправдовує покупку</h4>
+      <ul>
+        <li>Собі: «це вкладення в дім», «порівняно з джакузі зекономлю на електриці» (тільки якщо розрахунок реальний).</li>
+        <li>Партнеру: «я все порахував, платимо при отриманні, нічого не втрачаємо».</li>
+      </ul>
+      <h4>Фінальний внутрішній діалог</h4>
+      <p><strong>Сумніви:</strong> «а якщо не приїде», «а якщо не сподобається», «а що з сусідами».</p>
+      <p><strong>Що допомагає сказати так:</strong> оплата при отриманні, чеський номер, порядок повернення за чеським законодавством (перевірити в клієнта), конкретний термін.</p>
+      <h4>Як отримує інформацію</h4>
+      <p>Читає порівняльні статті й сайти, дивиться відео монтажу, дзвонить. Не довіряє словам «акція» й «залишилось 2» (гіпотеза). Порівнює за ціною з доставкою, комплектацією, терміном, гарантією, відгуками.</p>
+      <h4>Що для нього «варто своїх грошей»</h4>
+      <p>Повний комплект і ціна без сюрпризів. Ознаки якості: матеріал вставки, піч із нержавіючої сталі, гарантія, відгуки, шоурум. Приємні додатки: монтаж у ціні, інструктаж.</p>
+    </div>
+  </div>
+  <h4>Механіка: структура пропозиції</h4>
+  <ol>
+    <li><strong>Заголовок:</strong> ціна з доставкою й ПДВ і дата отримання.</li>
+    <li><strong>Що в комплекті:</strong> список, як на сайті клієнта (вставка, піч, труба, сходи, LED, форсунки, кришка).</li>
+    <li><strong>Розрахунок витрат:</strong> скільки дров і крон іде на одну купіль (потрібні цифри від клієнта).</li>
+    <li><strong>Порівняння:</strong> таблиця з тими ж критеріями, що в amRelax, Relax Tub, Rychnov.</li>
+    <li><strong>Умови:</strong> оплата при отриманні, порядок повернення, гарантія з терміном.</li>
+    <li><strong>Довіра:</strong> чеський контакт, відео монтажу, відгуки.</li>
+    <li><strong>Дія:</strong> «Дізнатись ціну для вашої адреси», передзвін за 10 хвилин.</li>
+  </ol>
+  <p><strong>Шлях:</strong> реклама з цифрою, сторінка чеською з калькулятором витрат, форма, передзвін, оплата при отриманні. Слова, які працюють: «ціна з доставкою», «в комплекті», «оплата при отриманні», «чеський номер», «розрахунок».</p>
+
+  <h3 style="margin-top:40px">Сегмент 2: Зимовий релакс</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0">Фінальна крапля</h4>
+      <ul>
+        <li>«Хочу так само вдома» після вікенду в chata.</li>
+        <li>Передріздвяна втома.</li>
+        <li>Перший сніг.</li>
+      </ul>
+      <h4>Сильні емоції</h4>
+      <p>Спрага тиші й трохи провини: «а чи заслужила?».</p>
+      <h4>Чарівний момент</h4>
+      <p>Відео, де зимова купіль виглядає просто й звично: пара над водою, звичайні люди, жодного пафосу.</p>
+      <h4>Точки неповернення</h4>
+      <ol>
+        <li>Конкретне «замовте до дати, отримаєте до свят» (тільки якщо правда).</li>
+        <li>Партнер погоджується після відео й FAQ про нагрів і догляд.</li>
+        <li>Чесний розклад: «запустили нагрів о 17:00, о 19:00 купіль готова».</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">Як виправдовує покупку</h4>
+      <ul>
+        <li>Собі: «це замість вікендів на оренду chata», «це відпочинок для родини, не іграшка».</li>
+        <li>Партнеру: «будемо користуватись щотижня, а взимку навіть більше» (посилання на досвід інших власників).</li>
+      </ul>
+      <h4>Фінальний внутрішній діалог</h4>
+      <p><strong>Сумніви:</strong> «а раптом не будемо?», «а що з водою?».</p>
+      <p><strong>Що допомагає сказати так:</strong> розклад використання, відео тих, хто користується, оплата при отриманні.</p>
+      <h4>Як отримує інформацію</h4>
+      <p>Більше довіряє відео у стрічці, ніж тексту. Порівнює з ціною оренди й вікендів. Читає про нагрів і догляд (гіпотеза).</p>
+      <h4>Що для неї «варто своїх грошей»</h4>
+      <p>Ритуал, простота, атмосфера. Ознаки якості: комфорт сидіння, вигляд, форсунки. Приємні додатки: LED, кришка, сходи.</p>
+    </div>
+  </div>
+  <h4>Механіка: структура пропозиції</h4>
+  <ol>
+    <li><strong>Відео 20–30 секунд</strong> вертикальне: зимовий вечір, пара, без закадрового пафосу.</li>
+    <li><strong>Сторінка:</strong> атмосфера зверху, нижче FAQ про нагрів, догляд, воду, зиму.</li>
+    <li><strong>Розклад:</strong> коли запускати нагрів і скільки він триває.</li>
+    <li><strong>Порівняння:</strong> вартість одного використання проти вікенду в chata (чесний розрахунок на двох чи чотирьох).</li>
+    <li><strong>Вибір:</strong> дві-три моделі з простою підказкою.</li>
+    <li><strong>Умови:</strong> оплата при отриманні, термін, гарантія.</li>
+    <li><strong>Дія:</strong> повідомлення чи дзвінок, відповідь за 10 хвилин.</li>
+  </ol>
+  <p><strong>Шлях:</strong> відео в Meta, сторінка з атмосферою й FAQ, повідомлення чи форма, дзвінок, оплата при отриманні. Слова, які працюють: «зима», «ритуал», «вдома», «без бронювання», «готова до вечора».</p>
+</section>
+
+<section class="sec" id="angles">
+  <h2>Кути для реклами</h2>
+  <p class="sub">Кожен кут має умову: його можна запускати тільки після підтвердження від клієнта.</p>
+  <div class="grid2">
+    <div class="card"><span class="tag ember">Ціна</span><h3>Склопластик і 20 форсунок за ≈68 тис.</h3><p>Протиставлення «джакузі за 115 тис.». Умова: клієнт підтверджує ціну з доставкою й ПДВ.</p></div>
+    <div class="card"><span class="tag ember">Терміни</span><h3>Доставка до 7 днів</h3><p>Проти 3–8 тижнів у більшості конкурентів. Умова: це правда для Чехії.</p></div>
+    <div class="card"><span class="tag">Витрати</span><h3>Реальна вартість зими</h3><p>Сегмент 1. Потрібен наш власний розрахунок дров і нагріву, а не оцінка автора статті.</p></div>
+    <div class="card"><span class="tag">Матеріал</span><h3>Композит без догляду проти дерева</h3><p>Умова: клієнт підтверджує матеріал корпусу.</p></div>
+    <div class="card"><span class="tag good">Довіра</span><h3>Чеський телефон, оплата при отриманні, гарантія, відео монтажу</h3><p>Закриває головну слабкість: невідомий бренд. Лічильник «9 з 20» у Чехії лишайте тільки якщо він справжній.</p></div>
+    <div class="card"><span class="tag">Сезон</span><h3>Зимова бочка</h3><p>Сегмент 2. Використайте інсайт ринку: люди купують «на літо», а сидять взимку.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="todo">
+  <h2>Що потрібно перевірити</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Від клієнта</h3>
+      <ul class="checklist">
+        <li>Ціна в Kč із ПДВ і доставкою до Чехії.</li>
+        <li>Терміни доставки в Чехію.</li>
+        <li>Гарантія й сервіс.</li>
+        <li>Чеський телефон і мова спілкування.</li>
+        <li>Матеріал корпусу: дерево чи композит.</li>
+        <li>Дані покупців із Польщі: хто купує, що питає першим, скільки днів до оплати, зима чи літо.</li>
+        <li>Бюджет і ціль: заявки чи продажі. Чи правдивий лічильник «9 з 20».</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Не з'ясовано</h3>
+      <ul>
+        <li>Попит у Чехії: потрібні Ahrefs чи Similarweb, обидва чекають авторизації.</li>
+        <li>Витрати конкурентів на рекламу.</li>
+        <li>Гарантії конкурентів.</li>
+        <li>Рейтинг amRelax як магазину.</li>
+        <li>Сайт Pop24.cz не відкрився.</li>
+        <li>Правила щодо коміну й диму в Чехії для балії в саду.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Що далі</h3>
+  <div class="pending">
+    <div><strong>Сегмент 3: сім'я</strong>Не розібрано за методикою ДНК</div>
+    <div><strong>Сегмент 4: бізнес</strong>Окрема воронка, не розібрано</div>
+    <div><strong>Перевірка на реальних даних</strong>Дані клієнта з Польщі, перші чеські дзвінки й заявки</div>
+  </div>
+</section>
+
+<section class="sec" id="sources">
+  <h2>Джерела</h2>
+  <ul class="src">
+    <li><a href="https://www.hottubelite.com" target="_blank" rel="noopener">hottubelite.com</a>, сайт клієнта</li>
+    <li><a href="https://www.facebook.com/ads/library/?active_status=active&amp;ad_type=all&amp;country=CZ&amp;q=koupac%C3%AD%20sud" target="_blank" rel="noopener">Meta Ad Library, Чехія, «koupací sud»</a></li>
+    <li><a href="https://www.amrelax.cz/koupaci-sudy" target="_blank" rel="noopener">amrelax.cz</a></li>
+    <li><a href="https://koupacisudyrychnov.cz/koupaci-sudy-kompletni-nabidka/" target="_blank" rel="noopener">koupacisudyrychnov.cz</a></li>
+    <li><a href="https://koupacisudyavany.cz/" target="_blank" rel="noopener">koupacisudyavany.cz</a></li>
+    <li><a href="https://www.saunyremes.cz/cenik-koupaci-sudy/" target="_blank" rel="noopener">saunyremes.cz</a></li>
+    <li><a href="https://sites.google.com/view/koupacisudy/produkty-a-ceny" target="_blank" rel="noopener">Relax Tub</a></li>
+    <li><a href="https://www.domky-herold.cz/koupaci-sudy-hottub" target="_blank" rel="noopener">domky-herold.cz</a></li>
+    <li><a href="https://energozrouti.cz/clanek/koupaci-sud-ohrev-drevo" target="_blank" rel="noopener">energozrouti.cz, 13.02.2026</a></li>
+    <li><a href="https://www.arecenze.cz/?p=394809" target="_blank" rel="noopener">arecenze.cz, 10.09.2026</a></li>
+    <li><a href="https://www.ceskestavby.cz/clanky/horka-termalni-koupel-ve-vasi-zahrade-30844.html" target="_blank" rel="noopener">ceskestavby.cz</a></li>
+  </ul>
+  <footer>Підготовлено 12.11.2026. Ціни й умови конкурентів можуть змінитися. Курс злотого до крони орієнтовний.</footer>
+</section>
+
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById("themebtn");
+  try {
+    var saved = localStorage.getItem("hte-theme");
+    if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved);
+  } catch (e) {}
+  btn.addEventListener("click", function () {
+    var current = root.getAttribute("data-theme");
+    if (!current) {
+      current = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    var next = current === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("hte-theme", next); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>
