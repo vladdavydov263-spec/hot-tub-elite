@@ -132,7 +132,7 @@ function logout() { key = ''; localStorage.removeItem(KEY); $('appView').hidden 
 
 $('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  key = $('pw').value;
+  key = $('pw').value.trim();
   $('loginErr').textContent = '';
   try { await load(); localStorage.setItem(KEY, key); }
   catch { $('loginErr').textContent = 'Невірний пароль'; }
@@ -186,7 +186,7 @@ function render() {
 
 $('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; render(); } });
 $('q').addEventListener('input', render);
-$('reloadBtn').addEventListener('click', () => load());
+$('reloadBtn').addEventListener('click', () => load().catch(() => showLogin('Не вдалося завантажити заявки, увійдіть ще раз')));
 $('list').addEventListener('click', (e) => { const c = e.target.closest('.lead'); if (c) openLead(c.dataset.id); });
 $('shade').addEventListener('click', closeLead);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLead(); });
@@ -221,7 +221,6 @@ function openLead(id) {
       ${l.page ? `<dt>Сторінка</dt><dd>${esc(l.page)}</dd>` : ''}
     </dl>
     <div class="hist">${(l.history || []).map((h) => `${esc(fmt(h.at))} → ${STATUS[h.status] || esc(h.status)}`).join('<br>')}</div>`;
-  document.body.classList.add('open');
   $('dw').className = 'open';
   $('closeBtn').onclick = closeLead;
   $('st').onclick = (e) => { const b = e.target.closest('[data-s]'); if (b) save({ status: b.dataset.s }); };
@@ -258,7 +257,8 @@ $('csvBtn').addEventListener('click', () => {
   a.click();
 });
 
-if (key) load().catch(() => {}); else $('loginView').hidden = false;
+function showLogin(msg) { $('appView').hidden = true; $('loginView').hidden = false; $('loginErr').textContent = msg || ''; }
+if (key) load().catch(() => showLogin('Не вдалося завантажити заявки, увійдіть ще раз')); else showLogin();
 </script>
 </body>
 </html>
