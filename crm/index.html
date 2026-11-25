@@ -6,54 +6,99 @@
 <meta name="robots" content="noindex,nofollow">
 <title>CRM · Hot Tub Elite CZ</title>
 <style>
-:root{--bg:#f6f4f0;--card:#fff;--ink:#1d1b18;--ink2:#6b655c;--line:#e6e1d8;--acc:#b5651d;--ok:#2f7d4f;--bad:#a33a2b;--r:12px}
+:root{--bg:#f6f4f0;--card:#fff;--ink:#1d1b18;--ink2:#6b655c;--line:#e6e1d8;--acc:#9a5a1c;--ok:#2f7d4f;--bad:#a33a2b;--r:12px}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px}
-.top{display:flex;align-items:center;gap:12px;justify-content:space-between;max-width:1100px;margin:0 auto}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between;max-width:1400px;margin:0 auto;flex-wrap:wrap}
 h1{font-size:17px;margin:0}
 h1 small{color:var(--ink2);font-weight:400}
-button,select,input,textarea{font:inherit}
-.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#cfc7b9}
 .btn.main{background:var(--ink);color:#fff;border-color:var(--ink)}
-.tabs{display:flex;gap:6px;overflow-x:auto;max-width:1100px;margin:10px auto 0;padding-bottom:2px}
-.tab{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:14px}
+.btn.danger{color:var(--bad)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:7px 12px;cursor:pointer}
+.seg button.on{background:var(--ink);color:#fff}
+.who{font-size:13px;color:var(--ink2)}
+.tabs{display:flex;gap:6px;overflow-x:auto;max-width:1400px;margin:10px auto 0;padding-bottom:2px}
+.tab{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:14px}
 .tab b{font-weight:600;margin-left:4px}
 .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-main{max-width:1100px;margin:0 auto;padding:14px 16px 60px}
+.tab.alert b{color:var(--bad)}.tab.alert.on b{color:#ffb4a8}
+main{max-width:1400px;margin:0 auto;padding:14px 16px 60px}
 .search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;background:#fff}
 .list{display:grid;gap:8px}
-.lead{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;cursor:pointer}
+.lead{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:11px 14px;display:grid;grid-template-columns:1fr auto;gap:3px 12px;cursor:pointer}
 .lead:hover{border-color:#cfc7b9}
-.lead .nm{font-weight:600}
-.lead .meta{color:var(--ink2);font-size:13px}
-.lead .due{font-size:13px;color:var(--bad);font-weight:600}
-.pill{font-size:12px;border-radius:999px;padding:3px 9px;align-self:start;white-space:nowrap;border:1px solid transparent}
+.nm{font-weight:600}
+.meta{color:var(--ink2);font-size:13px}
+.task{font-size:13px;font-weight:600;color:var(--acc)}
+.task.late{color:var(--bad)}
+.badge{display:inline-block;font-size:11px;border-radius:6px;padding:1px 6px;background:#f1efeb;color:var(--ink2);margin-left:6px;font-weight:500;vertical-align:1px}
+.badge.rep{background:#fdecd8;color:#8a4a10}
+.pill{font-size:12px;border-radius:999px;padding:3px 9px;align-self:start;white-space:nowrap}
 .s-new{background:#fdecd8;color:#8a4a10}.s-contacted{background:#e3eefc;color:#1f4f8f}.s-thinking{background:#f3e8fb;color:#6b3a8f}
 .s-agreed{background:#fff6c9;color:#7a6200}.s-sold{background:#dff2e6;color:var(--ok)}.s-lost{background:#f1efeb;color:#6b655c}.s-junk{background:#f1efeb;color:#9a948b}
 .empty{color:var(--ink2);text-align:center;padding:40px 0}
 .stats{display:flex;gap:16px;flex-wrap:wrap;color:var(--ink2);font-size:13px;margin-bottom:10px}
 .stats b{color:var(--ink)}
+/* board */
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:10px;overflow-x:auto;padding-bottom:10px;align-items:start}
+.col{background:#efebe4;border-radius:var(--r);padding:8px;min-height:120px}
+.col h3{font-size:13px;margin:2px 4px 8px;display:flex;justify-content:space-between;color:var(--ink2);font-weight:600}
+.col.over{outline:2px dashed var(--acc);outline-offset:-2px}
+.col .lead{grid-template-columns:1fr;margin-bottom:6px;padding:9px 11px}
+.col .lead[draggable=true]{cursor:grab}
+.col .sum{font-size:12px;color:var(--ink2);margin:0 4px 6px}
+/* analytics */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;overflow-x:auto}
+.panel h3{margin:0 0 10px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink2);font-weight:500}
+td.n,th.n{text-align:right;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.kpi span{display:block;font-size:12px;color:var(--ink2)}
+.kpi b{font-size:22px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:90px}
+.bars div{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.bars div:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:11px;padding:2px 5px;border-radius:4px;white-space:nowrap}
 /* drawer */
 .shade{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:10}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:#fff;z-index:11;transform:translateX(100%);transition:transform .2s;overflow-y:auto;padding:18px 18px 40px}
-.open .shade{display:block}.open .drawer{transform:none}
-.drawer h2{margin:0 0 2px;font-size:20px}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:#fff;z-index:11;transform:translateX(100%);transition:transform .2s;overflow-y:auto;padding:18px 18px 60px}
+#dw.open .shade{display:block}#dw.open .drawer{transform:none}
+.drawer h2{margin:0;font-size:20px}
+.sec{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.sec>h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .row a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:14px}
-dl{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;margin:12px 0;font-size:14px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label.f{display:block;font-size:12px;color:var(--ink2);margin-top:8px}
+label.f>input,label.f>select,label.f>textarea{display:block;width:100%;margin-top:3px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;cursor:pointer;font-size:14px}
+.chips button.on{outline:2px solid var(--ink);outline-offset:1px}
+.chips.small button{font-size:12px;padding:3px 9px}
+.cm{background:#f8f6f2;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:14px;white-space:pre-wrap}
+.cm .meta{font-size:12px;margin-bottom:2px;white-space:normal}
+.saved{font-size:13px;color:var(--ok);min-height:18px}
+dl{display:grid;grid-template-columns:100px 1fr;gap:5px 10px;margin:6px 0;font-size:13px}
 dt{color:var(--ink2)}dd{margin:0;word-break:break-word}
-label.f{display:block;font-size:13px;color:var(--ink2);margin-top:12px}
-label.f>*{display:block;width:100%;margin-top:4px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:15px}
-.st{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.st button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;cursor:pointer;font-size:14px}
-.st button.on{outline:2px solid var(--ink);outline-offset:1px}
-.hist{font-size:13px;color:var(--ink2);margin-top:14px}
-.saved{font-size:13px;color:var(--ok);height:18px;margin-top:8px}
+.hist{font-size:12px;color:var(--ink2)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal form{background:#fff;border-radius:16px;padding:18px;width:min(440px,100%);max-height:90vh;overflow:auto}
+.modal h2{margin:0 0 6px;font-size:18px}
 /* login */
-.login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
-.login input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin:14px 0 10px;font-size:16px}
+.login{max-width:340px;margin:16vh auto;padding:0 16px;text-align:center}
+.login input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0 0;font-size:16px}
 .err{color:var(--bad);font-size:14px;min-height:20px}
+@media (max-width:640px){.f2{grid-template-columns:1fr}.hide-m{display:none}}
 </style>
 </head>
 <body>
@@ -61,8 +106,9 @@ label.f>*{display:block;width:100%;margin-top:4px;padding:9px 11px;border:1px so
 <div id="loginView" class="login" hidden>
   <h1>CRM · Hot Tub Elite CZ</h1>
   <form id="loginForm">
-    <input id="pw" type="password" placeholder="Пароль" autocomplete="current-password" autofocus>
-    <button class="btn main" style="width:100%">Увійти</button>
+    <input id="who" placeholder="Ваше ім'я" autocomplete="name" required>
+    <input id="pw" type="password" placeholder="Пароль" autocomplete="current-password" required>
+    <button class="btn main" style="width:100%;margin-top:12px;padding:11px">Увійти</button>
     <p class="err" id="loginErr"></p>
   </form>
 </div>
@@ -71,17 +117,28 @@ label.f>*{display:block;width:100%;margin-top:4px;padding:9px 11px;border:1px so
   <header>
     <div class="top">
       <h1>Заявки CZ <small>Hot Tub Elite</small></h1>
-      <div style="display:flex;gap:6px">
-        <button class="btn" id="csvBtn" title="Вивантажити в CSV">CSV</button>
-        <button class="btn" id="reloadBtn">Оновити</button>
+      <div class="seg" id="views">
+        <button data-v="list" class="on">Список</button>
+        <button data-v="board">Дошка</button>
+        <button data-v="stats">Аналітика</button>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <span class="who hide-m" id="whoLabel"></span>
+        <button class="btn main" id="addBtn">+ Заявка</button>
+        <button class="btn hide-m" id="csvBtn">CSV</button>
+        <button class="btn" id="reloadBtn" title="Оновити">↻</button>
       </div>
     </div>
     <div class="tabs" id="tabs"></div>
   </header>
   <main>
-    <div class="stats" id="stats"></div>
-    <input class="search" id="q" placeholder="Пошук: ім'я, телефон, місто, нотатка">
-    <div class="list" id="list"></div>
+    <div id="listView">
+      <div class="stats" id="stats"></div>
+      <input class="search" id="q" placeholder="Пошук: ім'я, телефон, місто, коментар">
+      <div class="list" id="list"></div>
+    </div>
+    <div id="boardView" hidden><div class="board" id="board"></div></div>
+    <div id="statsView" hidden></div>
   </main>
 </div>
 
@@ -90,175 +147,447 @@ label.f>*{display:block;width:100%;margin-top:4px;padding:9px 11px;border:1px so
   <aside class="drawer" id="drawer" aria-label="Заявка"></aside>
 </div>
 
+<div class="modal" id="addModal" hidden>
+  <form id="addForm">
+    <h2>Нова заявка</h2>
+    <p class="meta">Для дзвінків, WhatsApp і всього, що прийшло не через сайт.</p>
+    <label class="f">Ім'я *<input name="name" required></label>
+    <label class="f">Телефон *<input name="phone" type="tel" required placeholder="+420"></label>
+    <div class="f2">
+      <label class="f">E-mail<input name="email" type="email"></label>
+      <label class="f">Місто / PSČ<input name="city"></label>
+    </div>
+    <div class="f2">
+      <label class="f">Звідки<select name="source"></select></label>
+      <label class="f">Модель<select name="model"></select></label>
+    </div>
+    <label class="f">Коментар<textarea name="comment" rows="3"></textarea></label>
+    <p class="err" id="addErr"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button type="button" class="btn" id="addCancel">Скасувати</button>
+      <button class="btn main">Додати</button>
+    </div>
+  </form>
+</div>
+
 <script>
 const STATUS = {
-  new:       'Нова',
-  contacted: "Зв'язались",
-  thinking:  'Думає',
-  agreed:    'Домовились',
-  sold:      'Продано',
-  lost:      'Відмова',
-  junk:      'Нецільова',
+  new: 'Нова', contacted: "Зв'язались", thinking: 'Думає', agreed: 'Домовились',
+  sold: 'Продано', lost: 'Відмова', junk: 'Нецільова',
 };
+const CLOSED = ['sold', 'lost', 'junk'];
 const MODELS = ['Hydro + Air 205 cm', 'Hydro + Air 225 cm', 'Hydro 205 cm', 'Hydro 225 cm', 'Ještě nevím'];
-const KEY = 'hte_crm_key';
-let key = localStorage.getItem(KEY) || '';
+const SOURCES = { landing: 'Сайт', manual: 'Вручну', phone: 'Дзвінок', whatsapp: 'WhatsApp', instagram: 'Instagram / FB', referral: 'Рекомендація', other: 'Інше' };
+const LOST = ['Дорого', 'Доставка дорога', 'Купив у іншого', 'Не на часі / весною', 'Не відповідає', 'Хоче забрати сам / шоурум', 'Інше'];
+const ACTIONS = ['Подзвонити', 'Надіслати e-mail', 'Надіслати фото', 'Узгодити доставку', 'Нагадати про оплату'];
+// Prices from the client's notes, CZK, without delivery.
+const PRICE = { 'Hydro + Air|205': '69700', 'Hydro + Air|225': '75500', 'Hydro|205': '65000', 'Hydro|225': '70000' };
+
+let key = localStorage.getItem('hte_crm_key') || '';
+let me = localStorage.getItem('hte_crm_user') || '';
 let leads = [];
 let filter = 'active';
+let view = 'list';
 let current = null;
+let statsRange = '30';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (iso) => new Date(iso).toLocaleString('uk-UA', { timeZone: 'Europe/Prague', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+const dayOf = (iso) => new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+const today = () => dayOf(new Date().toISOString());
 const telHref = (p) => 'tel:' + p.replace(/[^\d+]/g, '');
 const waHref = (p) => { let d = p.replace(/\D/g, ''); if (d.length === 9) d = '420' + d; return 'https://wa.me/' + d; };
-// The landing page used to put the model as "CZ · …" and the city inside the message.
 const modelOf = (l) => (l.model || '').replace(/^CZ · /, '');
+const num = (v) => parseFloat(String(v || '').replace(/\s/g, '').replace(',', '.')) || 0;
+const kc = (n) => n.toLocaleString('uk-UA') + ' Kč';
+const isOpen = (l) => !CLOSED.includes(l.status);
+const isDue = (l) => isOpen(l) && l.nextContact && l.nextContact <= today();
+const noTask = (l) => isOpen(l) && !l.nextContact;
+// Notes from the first version are shown as the first comment.
+const commentsOf = (l) => [...(l.note ? [{ at: l.createdAt, author: '', text: l.note }] : []), ...(l.comments || [])];
 
 async function api(method, body) {
   const res = await fetch('/api/leads', {
     method,
-    headers: { 'x-crm-key': key, 'Content-Type': 'application/json' },
+    headers: { 'x-crm-key': key, 'x-crm-user': encodeURIComponent(me), 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
   });
   if (res.status === 401) { logout(); throw new Error('unauthorized'); }
-  const data = await res.json();
-  if (!data.ok) throw new Error(data.error || 'error');
+  const data = await res.json().catch(() => ({}));
+  if (!data.ok) { const e = new Error(data.error || 'error'); e.data = data; throw e; }
   return data;
 }
 
-function logout() { key = ''; localStorage.removeItem(KEY); $('appView').hidden = true; $('loginView').hidden = false; }
+function showLogin(msg) { $('appView').hidden = true; $('loginView').hidden = false; $('loginErr').textContent = msg || ''; $('who').value = me; }
+function logout() { key = ''; localStorage.removeItem('hte_crm_key'); showLogin('Увійдіть ще раз'); }
 
 $('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   key = $('pw').value.trim();
+  me = $('who').value.trim();
   $('loginErr').textContent = '';
-  try { await load(); localStorage.setItem(KEY, key); }
-  catch { $('loginErr').textContent = 'Невірний пароль'; }
+  try {
+    await load();
+    localStorage.setItem('hte_crm_key', key);
+    localStorage.setItem('hte_crm_user', me);
+  } catch { $('loginErr').textContent = 'Невірний пароль'; }
 });
 
 async function load() {
   const data = await api('GET');
   leads = data.leads;
   $('loginView').hidden = true; $('appView').hidden = false;
+  $('whoLabel').textContent = me;
   render();
 }
 
+/* ---------- filters / tabs ---------- */
 function matches(l) {
-  if (filter === 'active' && ['sold', 'lost', 'junk'].includes(l.status)) return false;
-  if (filter === 'due' && !(l.nextContact && l.nextContact <= today() && !['sold', 'lost', 'junk'].includes(l.status))) return false;
+  if (filter === 'active' && !isOpen(l)) return false;
+  if (filter === 'due' && !isDue(l)) return false;
+  if (filter === 'notask' && !noTask(l)) return false;
   if (STATUS[filter] && l.status !== filter) return false;
   const q = $('q').value.trim().toLowerCase();
   if (!q) return true;
-  return [l.name, l.phone, l.email, l.city, l.message, l.note, l.model].join(' ').toLowerCase().includes(q);
+  return [l.name, l.phone, l.email, l.city, l.message, l.model, ...commentsOf(l).map((c) => c.text)].join(' ').toLowerCase().includes(q);
 }
 
 function render() {
   const count = (fn) => leads.filter(fn).length;
   const tabs = [
-    ['active', 'В роботі', count((l) => !['sold', 'lost', 'junk'].includes(l.status))],
-    ['due', 'Передзвонити', count((l) => l.nextContact && l.nextContact <= today() && !['sold', 'lost', 'junk'].includes(l.status))],
+    ['active', 'В роботі', count(isOpen)],
+    ['due', 'Сьогодні', count(isDue), true],
+    ['notask', 'Без задачі', count(noTask), true],
     ...Object.entries(STATUS).map(([k, v]) => [k, v, count((l) => l.status === k)]),
     ['all', 'Усі', leads.length],
   ];
-  $('tabs').innerHTML = tabs.map(([k, v, n]) => `<button class="tab${filter === k ? ' on' : ''}" data-f="${k}">${v}<b>${n}</b></button>`).join('');
+  $('tabs').innerHTML = tabs.map(([k, v, n, alert]) =>
+    `<button class="tab${filter === k ? ' on' : ''}${alert && n ? ' alert' : ''}" data-f="${k}">${v}<b>${n}</b></button>`).join('');
+  $('tabs').hidden = view !== 'list';
+  const fresh = count((l) => l.status === 'new');
+  document.title = (fresh ? `(${fresh}) ` : '') + 'CRM · Hot Tub Elite CZ';
 
+  $('listView').hidden = view !== 'list';
+  $('boardView').hidden = view !== 'board';
+  $('statsView').hidden = view !== 'stats';
+  if (view === 'list') renderList();
+  if (view === 'board') renderBoard();
+  if (view === 'stats') renderStats();
+}
+
+function card(l, compact) {
+  const last = commentsOf(l).slice(-1)[0];
+  const task = isOpen(l) && l.nextContact
+    ? `<div class="task${isDue(l) ? ' late' : ''}">${l.nextContact < today() ? '⚠ ' : ''}${esc(l.nextAction || "Зв'язатися")} · ${esc(l.nextContact.slice(8, 10) + '.' + l.nextContact.slice(5, 7))}</div>` : '';
+  const badges = (l.source && l.source !== 'landing' ? `<span class="badge">${esc(SOURCES[l.source] || l.source)}</span>` : '') +
+    (l.repeats ? `<span class="badge rep">×${l.repeats + 1}</span>` : '');
+  const amount = l.amount ? ` · ${kc(num(l.amount))}` : '';
+  return `<div class="lead" data-id="${esc(l.id)}"${compact ? ' draggable="true"' : ''}>
+    <div><div class="nm">${esc(l.name)}${badges}</div>
+    <div class="meta">${compact ? '' : esc(l.phone) + ' · '}${esc(fmt(l.createdAt))}${compact ? '' : ' · ' + esc(modelOf(l) || '—')}${l.city ? ' · ' + esc(l.city) : ''}${amount}</div>
+    ${task}
+    ${!compact && last ? `<div class="meta">💬 ${esc(last.text.split('\n')[0].slice(0, 110))}</div>` : ''}</div>
+    ${compact ? '' : `<span class="pill s-${l.status}">${STATUS[l.status]}</span>`}</div>`;
+}
+
+function renderList() {
   const sold = leads.filter((l) => l.status === 'sold');
-  const revenue = sold.reduce((s, l) => s + (parseFloat(String(l.amount).replace(/\s/g, '').replace(',', '.')) || 0), 0);
   const real = leads.filter((l) => l.status !== 'junk').length;
+  const pipeline = leads.filter((l) => ['thinking', 'agreed'].includes(l.status)).reduce((s, l) => s + num(l.amount), 0);
   $('stats').innerHTML =
     `Заявок: <b>${leads.length}</b> · Продажів: <b>${sold.length}</b>` +
     (real ? ` · Конверсія: <b>${(sold.length / real * 100).toFixed(1)}%</b>` : '') +
-    (revenue ? ` · Сума: <b>${revenue.toLocaleString('uk-UA')} Kč</b>` : '');
-
-  const rows = leads.filter(matches);
-  $('list').innerHTML = rows.length ? rows.map((l) => {
-    const due = l.nextContact && l.nextContact <= today() && !['sold', 'lost', 'junk'].includes(l.status);
-    return `<div class="lead" data-id="${esc(l.id)}">
-      <div><div class="nm">${esc(l.name)} · ${esc(l.phone)}</div>
-      <div class="meta">${esc(fmt(l.createdAt))} · ${esc(modelOf(l) || '—')}${l.city ? ' · ' + esc(l.city) : ''}</div>
-      ${l.note ? `<div class="meta">${esc(l.note.split('\n')[0].slice(0, 120))}</div>` : ''}
-      ${due ? `<div class="due">Передзвонити: ${esc(l.nextContact)}</div>` : ''}</div>
-      <span class="pill s-${l.status}">${STATUS[l.status]}</span></div>`;
-  }).join('') : '<p class="empty">Тут порожньо</p>';
+    ` · Продано на: <b>${kc(sold.reduce((s, l) => s + num(l.amount), 0))}</b>` +
+    (pipeline ? ` · У воронці: <b>${kc(pipeline)}</b>` : '');
+  let rows = leads.filter(matches);
+  // New leads first, then by task date: the list doubles as the day's to-do list.
+  if (filter === 'due' || filter === 'active') {
+    rows = rows.sort((a, b) => (a.status === 'new' ? 0 : 1) - (b.status === 'new' ? 0 : 1)
+      || (a.nextContact || '9999').localeCompare(b.nextContact || '9999') || b.createdAt.localeCompare(a.createdAt));
+  }
+  $('list').innerHTML = rows.length ? rows.map((l) => card(l)).join('') : '<p class="empty">Тут порожньо</p>';
 }
 
+/* ---------- board ---------- */
+function renderBoard() {
+  $('board').innerHTML = Object.entries(STATUS).map(([s, label]) => {
+    const items = leads.filter((l) => l.status === s);
+    const sum = items.reduce((t, l) => t + num(l.amount), 0);
+    return `<div class="col" data-s="${s}"><h3><span>${label}</span><span>${items.length}</span></h3>
+      ${sum ? `<div class="sum">${kc(sum)}</div>` : ''}${items.map((l) => card(l, true)).join('')}</div>`;
+  }).join('');
+}
+let dragId = null;
+$('board').addEventListener('dragstart', (e) => { const c = e.target.closest('.lead'); if (c) { dragId = c.dataset.id; e.dataTransfer.effectAllowed = 'move'; } });
+$('board').addEventListener('dragover', (e) => {
+  const col = e.target.closest('.col'); if (!col || !dragId) return;
+  e.preventDefault();
+  document.querySelectorAll('.col.over').forEach((c) => c !== col && c.classList.remove('over'));
+  col.classList.add('over');
+});
+$('board').addEventListener('dragleave', (e) => { const col = e.target.closest('.col'); if (col && !col.contains(e.relatedTarget)) col.classList.remove('over'); });
+$('board').addEventListener('drop', async (e) => {
+  e.preventDefault();
+  const col = e.target.closest('.col');
+  document.querySelectorAll('.col.over').forEach((c) => c.classList.remove('over'));
+  const id = dragId; dragId = null;
+  if (!col || !id) return;
+  const lead = leads.find((l) => l.id === id);
+  if (!lead || lead.status === col.dataset.s) return;
+  lead.status = col.dataset.s; renderBoard();
+  try {
+    const { lead: saved } = await api('PATCH', { id, status: col.dataset.s });
+    replaceLead(saved); render();
+    if (saved.status === 'lost') openLead(id); // ask for the reason right away
+  } catch { await load(); }
+});
+
+/* ---------- analytics ---------- */
+function renderStats() {
+  const since = statsRange === 'all' ? '' : dayOf(new Date(Date.now() - (Number(statsRange) - 1) * 864e5).toISOString());
+  const set = leads.filter((l) => !since || dayOf(l.createdAt) >= since);
+  const real = set.filter((l) => l.status !== 'junk');
+  const sold = set.filter((l) => l.status === 'sold');
+  const reached = set.filter((l) => !['new', 'junk'].includes(l.status));
+  const revenue = sold.reduce((s, l) => s + num(l.amount), 0);
+
+  const group = (fn) => {
+    const m = new Map();
+    for (const l of set) {
+      const k = fn(l) || '—';
+      const g = m.get(k) || { n: 0, junk: 0, work: 0, sold: 0, sum: 0 };
+      g.n++; if (l.status === 'junk') g.junk++; if (['thinking', 'agreed'].includes(l.status)) g.work++;
+      if (l.status === 'sold') { g.sold++; g.sum += num(l.amount); }
+      m.set(k, g);
+    }
+    return [...m.entries()].sort((a, b) => b[1].n - a[1].n);
+  };
+  const table = (title, rows) => `<div class="panel"><h3>${title}</h3><table>
+    <tr><th></th><th class="n">Заявок</th><th class="n">Нецільові</th><th class="n">Гарячі</th><th class="n">Продано</th><th class="n">Сума</th></tr>
+    ${rows.map(([k, g]) => `<tr><td>${esc(k)}</td><td class="n">${g.n}</td><td class="n">${g.junk}</td><td class="n">${g.work}</td><td class="n">${g.sold}</td><td class="n">${g.sum ? kc(g.sum) : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="meta">Немає даних</td></tr>'}
+  </table></div>`;
+
+  const oldest = leads.length ? new Date(leads[leads.length - 1].createdAt).getTime() : Date.now();
+  const span = statsRange === 'all' ? Math.min(60, Math.max(7, Math.ceil((Date.now() - oldest) / 864e5) + 1)) : Number(statsRange);
+  const days = [];
+  for (let i = span - 1; i >= 0; i--) days.push(dayOf(new Date(Date.now() - i * 864e5).toISOString()));
+  const perDay = days.map((d) => leads.filter((l) => dayOf(l.createdAt) === d).length);
+  const max = Math.max(1, ...perDay);
+  const lost = group((l) => (l.status === 'lost' ? (l.lostReason || 'Без причини') : null)).filter(([k]) => k !== '—');
+
+  $('statsView').innerHTML = `
+    <div style="margin-bottom:12px"><div class="seg" id="range">${[['7', '7 днів'], ['30', '30 днів'], ['all', 'Весь час']]
+      .map(([v, t]) => `<button data-r="${v}" class="${statsRange === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+    <div class="kpis">
+      <div class="kpi"><span>Заявок</span><b>${set.length}</b></div>
+      <div class="kpi"><span>Цільових</span><b>${real.length}</b></div>
+      <div class="kpi"><span>Опрацьовано</span><b>${reached.length}</b></div>
+      <div class="kpi"><span>Продажів</span><b>${sold.length}</b></div>
+      <div class="kpi"><span>Конверсія в продаж</span><b>${real.length ? (sold.length / real.length * 100).toFixed(1) + '%' : '—'}</b></div>
+      <div class="kpi"><span>Виручка</span><b>${kc(revenue)}</b></div>
+    </div>
+    <div class="panel" style="margin-bottom:12px"><h3>Заявки по днях</h3>
+      <div class="bars">${perDay.map((n, i) => `<div style="height:${n / max * 100}%" data-t="${days[i].slice(8)}.${days[i].slice(5, 7)}: ${n}"></div>`).join('')}</div>
+    </div>
+    <div class="grid2">
+      ${table('Кампанія (utm_campaign)', group((l) => l.utm?.utm_campaign || (l.source && l.source !== 'landing' ? SOURCES[l.source] : '')))}
+      ${table('Плейсмент / креатив (utm_content)', group((l) => l.utm?.utm_content))}
+      ${table('Модель', group((l) => modelOf(l)))}
+      <div class="panel"><h3>Причини відмов</h3><table>${lost.map(([k, g]) => `<tr><td>${esc(k)}</td><td class="n">${g.n}</td></tr>`).join('') || '<tr><td class="meta">Відмов ще немає</td></tr>'}</table></div>
+    </div>`;
+  $('range').onclick = (e) => { const b = e.target.closest('[data-r]'); if (b) { statsRange = b.dataset.r; renderStats(); } };
+}
+
+/* ---------- events ---------- */
 $('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; render(); } });
+$('views').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-v]'); if (!b) return;
+  view = b.dataset.v;
+  document.querySelectorAll('#views button').forEach((x) => x.classList.toggle('on', x === b));
+  render();
+});
 $('q').addEventListener('input', render);
 $('reloadBtn').addEventListener('click', () => load().catch(() => showLogin('Не вдалося завантажити заявки, увійдіть ще раз')));
-$('list').addEventListener('click', (e) => { const c = e.target.closest('.lead'); if (c) openLead(c.dataset.id); });
+document.querySelector('main').addEventListener('click', (e) => { const c = e.target.closest('.lead'); if (c) openLead(c.dataset.id); });
 $('shade').addEventListener('click', closeLead);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLead(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeLead(); $('addModal').hidden = true; } });
+
+function replaceLead(lead) { leads = leads.map((l) => (l.id === lead.id ? lead : l)); }
+
+/* ---------- lead panel ---------- */
+const opt = (list, value, empty = '—') => `<option value="">${empty}</option>` +
+  [...new Set([...list, value].filter(Boolean))].map((v) => `<option${v === value ? ' selected' : ''}>${esc(v)}</option>`).join('');
 
 function openLead(id) {
   current = leads.find((l) => l.id === id);
   if (!current) return;
   const l = current;
-  const utm = Object.entries(l.utm || {}).map(([k, v]) => `${k.replace('utm_', '')}: ${v}`).join(', ');
-  const model = modelOf(l);
+  const d = l.deal || {};
+  const m = modelOf(l);
+  const utm = Object.entries(l.utm || {}).map(([k, v]) => `${k.replace('utm_', '')}: ${v}`).join(' · ');
+  const comments = commentsOf(l);
   $('drawer').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:start">
-      <div><h2>${esc(l.name)}</h2><div class="meta" style="color:var(--ink2)">${esc(fmt(l.createdAt))}</div></div>
-      <button class="btn" id="closeBtn">✕</button>
+    <div style="display:flex;justify-content:space-between;align-items:start;gap:10px">
+      <div><h2>${esc(l.name)}</h2>
+        <div class="meta">${esc(fmt(l.createdAt))} · ${esc(SOURCES[l.source] || 'Сайт')}${l.repeats ? ` · заявок: ${l.repeats + 1}` : ''}</div></div>
+      <button class="btn" id="closeBtn" aria-label="Закрити">✕</button>
     </div>
     <div class="row">
       <a href="${telHref(l.phone)}">📞 ${esc(l.phone)}</a>
       <a href="${waHref(l.phone)}" target="_blank" rel="noopener">WhatsApp</a>
-      ${l.email ? `<a href="mailto:${esc(l.email)}">${esc(l.email)}</a>` : ''}
+      ${l.email ? `<a href="mailto:${esc(l.email)}">✉️ E-mail</a>` : ''}
     </div>
-    <label class="f">Статус</label>
-    <div class="st" id="st">${Object.entries(STATUS).map(([k, v]) => `<button data-s="${k}" class="${l.status === k ? 'on' : ''}">${v}</button>`).join('')}</div>
-    <label class="f">Модель<select id="fModel">${[...new Set([...MODELS, model].filter(Boolean))].map((m) => `<option${m === model ? ' selected' : ''}>${esc(m)}</option>`).join('')}</select></label>
-    <label class="f">Місто / PSČ<input id="fCity" value="${esc(l.city)}"></label>
-    <label class="f">Передзвонити<input id="fNext" type="date" value="${esc(l.nextContact)}"></label>
-    <label class="f">Сума угоди, Kč<input id="fAmount" inputmode="numeric" value="${esc(l.amount)}" placeholder="напр. 69700"></label>
-    <label class="f">Нотатки<textarea id="fNote" rows="5" placeholder="Що обговорили, що клієнт хоче, коли доставка">${esc(l.note)}</textarea></label>
     <div class="saved" id="saved"></div>
-    <dl>
-      ${l.message ? `<dt>З форми</dt><dd>${esc(l.message)}</dd>` : ''}
-      ${utm ? `<dt>Реклама</dt><dd>${esc(utm)}</dd>` : ''}
-      ${l.page ? `<dt>Сторінка</dt><dd>${esc(l.page)}</dd>` : ''}
-    </dl>
-    <div class="hist">${(l.history || []).map((h) => `${esc(fmt(h.at))} → ${STATUS[h.status] || esc(h.status)}`).join('<br>')}</div>`;
+
+    <div class="sec"><h4>Статус</h4>
+      <div class="chips" id="st">${Object.entries(STATUS).map(([k, v]) => `<button data-s="${k}" class="${l.status === k ? 'on' : ''}">${v}</button>`).join('')}</div>
+      ${l.status === 'lost' ? `<label class="f">Причина відмови<select data-f="lostReason">${opt(LOST, l.lostReason, 'Оберіть причину')}</select></label>` : ''}
+    </div>
+
+    <div class="sec"><h4>Наступний крок</h4>
+      <div class="f2">
+        <label class="f">Що зробити<input data-f="nextAction" list="actList" value="${esc(l.nextAction)}" placeholder="Подзвонити"></label>
+        <label class="f">Коли<input data-f="nextContact" type="date" value="${esc(l.nextContact)}"></label>
+      </div>
+      <datalist id="actList">${ACTIONS.map((a) => `<option>${a}</option>`).join('')}</datalist>
+      <div class="chips small" id="quick" style="margin-top:6px">
+        <button data-d="0">Сьогодні</button><button data-d="1">Завтра</button><button data-d="3">+3 дні</button><button data-d="7">+тиждень</button><button data-d="">Без дати</button>
+      </div>
+    </div>
+
+    <div class="sec"><h4>Коментарі</h4>
+      <div>${comments.map((c) => `<div class="cm"><div class="meta">${esc(c.author || '—')} · ${esc(fmt(c.at))}</div>${esc(c.text)}</div>`).join('') || '<p class="meta">Ще немає</p>'}</div>
+      <label class="f"><textarea id="newCm" rows="3" placeholder="Що обговорили, що хоче клієнт. Cmd+Enter зберігає"></textarea></label>
+      <button class="btn main" id="addCm" style="margin-top:6px">Додати коментар</button>
+    </div>
+
+    <div class="sec"><h4>Угода</h4>
+      <div class="f2">
+        <label class="f">Комплектація<select data-deal="kit">${opt(['Hydro + Air', 'Hydro'], d.kit || (m.startsWith('Hydro + Air') ? 'Hydro + Air' : m.startsWith('Hydro') ? 'Hydro' : ''))}</select></label>
+        <label class="f">Розмір, см<select data-deal="size">${opt(['205', '225'], d.size || (m.match(/(205|225)/) || [])[1])}</select></label>
+        <label class="f">Колір вставки<select data-deal="color">${opt(['Білий', 'Синій', 'Чорний', 'Сірий'], d.color)}</select></label>
+        <label class="f">Піч<select data-deal="stove">${opt(['Зовнішня', 'Внутрішня'], d.stove)}</select></label>
+        <label class="f">Обшивка<input data-deal="cladding" value="${esc(d.cladding)}"></label>
+        <label class="f">Сума, Kč<input data-f="amount" inputmode="numeric" value="${esc(l.amount)}" placeholder="69700"></label>
+        <label class="f">Дата доставки<input data-deal="delivery" type="date" value="${esc(d.delivery)}"></label>
+        <label class="f">Оплата<select data-deal="paid">${opt(['Не оплачено', 'Оплачено'], d.paid)}</select></label>
+      </div>
+      <p class="meta" id="priceHint"></p>
+    </div>
+
+    <div class="sec"><h4>Контакти</h4>
+      <div class="f2">
+        <label class="f">Ім'я<input data-f="name" value="${esc(l.name)}"></label>
+        <label class="f">Телефон<input data-f="phone" value="${esc(l.phone)}"></label>
+        <label class="f">E-mail<input data-f="email" value="${esc(l.email)}"></label>
+        <label class="f">Місто / PSČ<input data-f="city" value="${esc(l.city)}"></label>
+      </div>
+      <label class="f">Модель із заявки<select data-f="model">${opt(MODELS, m)}</select></label>
+    </div>
+
+    <div class="sec"><h4>Звідки</h4>
+      <dl>
+        ${l.message ? `<dt>З форми</dt><dd>${esc(l.message)}</dd>` : ''}
+        ${utm ? `<dt>Реклама</dt><dd>${esc(utm)}</dd>` : ''}
+        ${l.page ? `<dt>Сторінка</dt><dd>${esc(l.page.split('?')[0])}</dd>` : ''}
+      </dl>
+      <div class="hist">${(l.history || []).map((h) => `${esc(fmt(h.at))} → ${STATUS[h.status] || esc(h.status)}${h.by ? ' (' + esc(h.by) + ')' : ''}`).join('<br>')}</div>
+    </div>
+
+    <div class="sec"><button class="btn danger" id="delBtn">Видалити заявку</button></div>`;
   $('dw').className = 'open';
   $('closeBtn').onclick = closeLead;
-  $('st').onclick = (e) => { const b = e.target.closest('[data-s]'); if (b) save({ status: b.dataset.s }); };
-  for (const [id, field] of [['fModel', 'model'], ['fCity', 'city'], ['fNext', 'nextContact'], ['fAmount', 'amount'], ['fNote', 'note']]) {
-    $(id).addEventListener('change', (e) => save({ [field]: e.target.value }));
-  }
+  $('st').onclick = (e) => { const b = e.target.closest('[data-s]'); if (b) save({ status: b.dataset.s }, true); };
+  $('drawer').querySelectorAll('[data-f]').forEach((el) => el.addEventListener('change', () => save({ [el.dataset.f]: el.value }, el.dataset.f === 'lostReason')));
+  $('drawer').querySelectorAll('[data-deal]').forEach((el) => el.addEventListener('change', () => { save({ deal: { [el.dataset.deal]: el.value } }); priceHint(); }));
+  $('quick').onclick = (e) => {
+    const b = e.target.closest('[data-d]'); if (!b) return;
+    const date = b.dataset.d === '' ? '' : dayOf(new Date(Date.now() + Number(b.dataset.d) * 864e5).toISOString());
+    $('drawer').querySelector('[data-f=nextContact]').value = date;
+    const act = $('drawer').querySelector('[data-f=nextAction]');
+    const patch = { nextContact: date };
+    if (date && !act.value) { act.value = 'Подзвонити'; patch.nextAction = 'Подзвонити'; }
+    save(patch);
+  };
+  const addCm = () => { const text = $('newCm').value.trim(); if (text) save({ comment: text }, true); };
+  $('addCm').onclick = addCm;
+  $('newCm').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) addCm(); });
+  $('delBtn').onclick = async () => {
+    if (!confirm(`Видалити заявку «${l.name}» назавжди? Повернути не вийде.`)) return;
+    try { await api('DELETE', { id: l.id }); leads = leads.filter((x) => x.id !== l.id); closeLead(); render(); }
+    catch { $('saved').textContent = 'Не вдалося видалити'; }
+  };
+  priceHint();
+}
+
+function priceHint() {
+  const kit = $('drawer').querySelector('[data-deal=kit]')?.value;
+  const size = $('drawer').querySelector('[data-deal=size]')?.value;
+  const p = PRICE[kit + '|' + size];
+  const amount = $('drawer').querySelector('[data-f=amount]');
+  $('priceHint').innerHTML = p ? `Прайс ${esc(kit)} ${esc(size)} см: ${kc(num(p))} без доставки (+300 €). ${amount.value ? '' : '<button class="btn" id="usePrice" style="padding:2px 8px;font-size:12px">Підставити</button>'}` : '';
+  const use = $('usePrice'); if (use) use.onclick = () => { amount.value = p; save({ amount: p }); priceHint(); };
 }
 
 function closeLead() { $('dw').className = ''; current = null; }
 
-async function save(patch) {
+async function save(patch, rerender) {
   if (!current) return;
   $('saved').textContent = 'Зберігаю…';
   try {
     const { lead } = await api('PATCH', { id: current.id, ...patch });
-    leads = leads.map((l) => (l.id === lead.id ? lead : l));
-    const keepOpen = lead.id;
+    replaceLead(lead);
+    current = lead;
     render();
-    if (patch.status) openLead(keepOpen); else current = lead;
+    if (rerender) { const top = $('drawer').scrollTop; openLead(lead.id); $('drawer').scrollTop = top; }
     $('saved').textContent = 'Збережено ✓';
+    setTimeout(() => { if ($('saved') && $('saved').textContent === 'Збережено ✓') $('saved').textContent = ''; }, 1500);
   } catch {
     $('saved').textContent = 'Не збереглось, спробуйте ще раз';
   }
 }
 
+/* ---------- add lead ---------- */
+const addForm = $('addForm');
+addForm.elements.source.innerHTML = Object.entries(SOURCES).filter(([k]) => k !== 'landing').map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+addForm.elements.model.innerHTML = opt(MODELS, '');
+$('addBtn').onclick = () => { addForm.reset(); $('addErr').textContent = ''; $('addModal').hidden = false; addForm.elements.name.focus(); };
+$('addCancel').onclick = () => { $('addModal').hidden = true; };
+addForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const body = Object.fromEntries(['name', 'phone', 'email', 'city', 'source', 'model', 'comment'].map((k) => [k, addForm.elements[k].value.trim()]));
+  try {
+    const { lead } = await api('POST', body);
+    leads.unshift(lead); $('addModal').hidden = true; render(); openLead(lead.id);
+  } catch (err) {
+    if (err.data && err.data.error === 'duplicate') {
+      $('addErr').innerHTML = `Цей телефон уже є: <a href="#" id="dupLink">${esc(err.data.name)}</a>`;
+      $('dupLink').onclick = (ev) => { ev.preventDefault(); $('addModal').hidden = true; openLead(err.data.id); };
+    } else $('addErr').textContent = 'Не вдалося додати';
+  }
+});
+
+/* ---------- CSV ---------- */
 $('csvBtn').addEventListener('click', () => {
-  const cols = ['createdAt', 'name', 'phone', 'email', 'model', 'city', 'status', 'amount', 'nextContact', 'note', 'message', 'utm_source', 'utm_campaign', 'utm_content'];
+  const cols = [['createdAt', 'Дата'], ['name', "Ім'я"], ['phone', 'Телефон'], ['email', 'E-mail'], ['city', 'Місто'], ['model', 'Модель'],
+    ['status', 'Статус'], ['lostReason', 'Причина відмови'], ['amount', 'Сума'], ['nextAction', 'Наступний крок'], ['nextContact', 'Коли'],
+    ['source', 'Джерело'], ['utm_campaign', 'Кампанія'], ['utm_content', 'Креатив'], ['comments', 'Коментарі']];
+  const val = (l, c) => c === 'status' ? STATUS[l.status] : c === 'model' ? modelOf(l) : c === 'source' ? (SOURCES[l.source] || 'Сайт')
+    : c.startsWith('utm_') ? (l.utm || {})[c] : c === 'comments' ? commentsOf(l).map((x) => `${x.author}: ${x.text}`).join(' | ')
+    : c === 'createdAt' ? fmt(l.createdAt) : l[c];
   const cell = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const lines = [cols.join(',')].concat(leads.map((l) => cols.map((c) =>
-    cell(c.startsWith('utm_') ? (l.utm || {})[c] : c === 'status' ? STATUS[l.status] : c === 'model' ? modelOf(l) : l[c])).join(',')));
+  const lines = [cols.map((c) => cell(c[1])).join(',')].concat(leads.map((l) => cols.map(([c]) => cell(val(l, c))).join(',')));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv' }));
   a.download = 'hte-cz-leads-' + today() + '.csv';
   a.click();
 });
 
-function showLogin(msg) { $('appView').hidden = true; $('loginView').hidden = false; $('loginErr').textContent = msg || ''; }
-if (key) load().catch(() => showLogin('Не вдалося завантажити заявки, увійдіть ще раз')); else showLogin();
+// Pick up new leads without a manual refresh, but never while someone is working in a lead.
+setInterval(() => { if (key && !current && $('addModal').hidden && !document.hidden) load().catch(() => {}); }, 60000);
+
+if (key && me) load().catch(() => showLogin('Не вдалося завантажити заявки, увійдіть ще раз')); else showLogin();
 </script>
 </body>
 </html>

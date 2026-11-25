@@ -1,47 +1,90 @@
-// Password-protected: GET lists all leads, PATCH updates one lead's working fields.
-import { readAllLeads, readLead, saveLead, clean, isAuthorized, STATUSES } from './_lib.js';
+// Password-protected lead management.
+//   GET     list all leads
+//   POST    add a lead by hand (phone call, WhatsApp, walk-in)
+//   PATCH   update one lead's working fields, or add a comment
+//   DELETE  remove a lead (duplicates, tests)
+import {
+  readAllLeads, readLead, saveLead, deleteLead, clean, cleanText, isAuthorized,
+  parseBody, blankLead, phoneKey, STATUSES,
+} from './_lib.js';
+
+const DEAL_FIELDS = { size: 20, kit: 30, color: 30, stove: 30, cladding: 60, delivery: 10, paid: 20 };
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (!isAuthorized(req)) return res.status(401).json({ ok: false, error: 'unauthorized' });
 
+  // Who is working: the name typed at login, sent URL-encoded (headers are ASCII-only).
+  let author = '';
+  try { author = clean(decodeURIComponent(String(req.headers['x-crm-user'] || '')), 40); } catch { /* bad encoding */ }
+  const now = new Date().toISOString();
+
   if (req.method === 'GET') {
-    const leads = await readAllLeads();
-    return res.status(200).json({ ok: true, leads });
+    return res.status(200).json({ ok: true, leads: await readAllLeads() });
   }
 
-  if (req.method === 'PATCH') {
-    let body = req.body;
-    if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = null; } }
-    const id = clean(body && body.id, 40);
-    if (!id || !/^[a-z0-9-]+$/.test(id)) return res.status(400).json({ ok: false, error: 'bad_id' });
+  const body = parseBody(req);
+  if (!body) return res.status(400).json({ ok: false, error: 'bad_json' });
 
-    const lead = await readLead(id);
-    if (!lead) return res.status(404).json({ ok: false, error: 'not_found' });
-
-    const now = new Date().toISOString();
-    if (body.status !== undefined) {
-      if (!STATUSES.includes(body.status)) return res.status(400).json({ ok: false, error: 'bad_status' });
-      if (body.status !== lead.status) {
-        lead.status = body.status;
-        lead.history = [...(lead.history || []), { at: now, status: body.status }];
-      }
+  if (req.method === 'POST') {
+    const name = clean(body.name, 80);
+    const phone = clean(body.phone, 32);
+    if (!name || !phone) return res.status(422).json({ ok: false, error: 'missing_fields' });
+    const key = phoneKey(phone);
+    if (key.length >= 9) {
+      const dup = (await readAllLeads()).find((l) => phoneKey(l.phone) === key);
+      if (dup) return res.status(409).json({ ok: false, error: 'duplicate', id: dup.id, name: dup.name });
     }
-    // Notes keep line breaks; every other control character goes.
-    if (body.note !== undefined) {
-      lead.note = typeof body.note === 'string'
-        ? body.note.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').slice(0, 4000)
-        : '';
-    }
-    if (body.amount !== undefined) lead.amount = clean(body.amount, 20);
-    if (body.nextContact !== undefined) lead.nextContact = clean(body.nextContact, 10);
-    if (body.model !== undefined) lead.model = clean(body.model, 60);
-    if (body.city !== undefined) lead.city = clean(body.city, 120);
-    lead.updatedAt = now;
-
+    const lead = {
+      ...blankLead(now),
+      source: clean(body.source, 30) || 'manual',
+      name, phone,
+      email: clean(body.email, 120),
+      model: clean(body.model, 60),
+      city: clean(body.city, 120),
+    };
+    const text = cleanText(body.comment, 4000);
+    if (text) lead.comments.push({ at: now, author, text });
+    lead.history[0].by = author;
     await saveLead(lead);
     return res.status(200).json({ ok: true, lead });
   }
 
-  return res.status(405).json({ ok: false, error: 'method_not_allowed' });
+  const id = clean(body.id, 40);
+  if (!id || !/^[a-z0-9-]+$/.test(id)) return res.status(400).json({ ok: false, error: 'bad_id' });
+
+  if (req.method === 'DELETE') {
+    const ok = await deleteLead(id);
+    return res.status(ok ? 200 : 404).json({ ok });
+  }
+
+  if (req.method !== 'PATCH') return res.status(405).json({ ok: false, error: 'method_not_allowed' });
+
+  const lead = await readLead(id);
+  if (!lead) return res.status(404).json({ ok: false, error: 'not_found' });
+  lead.comments = lead.comments || [];
+  lead.deal = lead.deal || {};
+
+  if (body.status !== undefined) {
+    if (!STATUSES.includes(body.status)) return res.status(400).json({ ok: false, error: 'bad_status' });
+    if (body.status !== lead.status) {
+      lead.status = body.status;
+      lead.history = [...(lead.history || []), { at: now, status: body.status, by: author }];
+    }
+  }
+  for (const [field, limit] of [['name', 80], ['phone', 32], ['email', 120], ['model', 60], ['city', 120],
+    ['amount', 20], ['nextContact', 10], ['nextAction', 200], ['lostReason', 60]]) {
+    if (body[field] !== undefined) lead[field] = clean(body[field], limit);
+  }
+  if (body.deal && typeof body.deal === 'object') {
+    for (const [k, limit] of Object.entries(DEAL_FIELDS)) {
+      if (body.deal[k] !== undefined) lead.deal[k] = clean(body.deal[k], limit);
+    }
+  }
+  const text = cleanText(body.comment, 4000);
+  if (text) lead.comments.push({ at: now, author, text });
+
+  lead.updatedAt = now;
+  await saveLead(lead);
+  return res.status(200).json({ ok: true, lead });
 }

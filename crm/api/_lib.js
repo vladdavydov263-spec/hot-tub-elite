@@ -1,14 +1,15 @@
 // Shared helpers for the CRM functions. Files starting with "_" are not routes on Vercel.
-import { put, get, list } from '@vercel/blob';
+import { put, get, list, del } from '@vercel/blob';
 import { timingSafeEqual } from 'node:crypto';
 
 export const STATUSES = ['new', 'contacted', 'thinking', 'agreed', 'sold', 'lost', 'junk'];
 
 const PREFIX = 'leads/';
+const pathOf = (id) => PREFIX + id + '.json';
 
 // Each lead is its own private blob, so updating one lead never races with a new one arriving.
 export async function saveLead(lead) {
-  await put(PREFIX + lead.id + '.json', JSON.stringify(lead), {
+  await put(pathOf(lead.id), JSON.stringify(lead), {
     access: 'private',
     addRandomSuffix: false,
     allowOverwrite: true,
@@ -17,9 +18,16 @@ export async function saveLead(lead) {
 }
 
 export async function readLead(id) {
-  const res = await get(PREFIX + id + '.json', { access: 'private', useCache: false });
+  const res = await get(pathOf(id), { access: 'private', useCache: false });
   if (!res || res.statusCode !== 200) return null;
   return JSON.parse(await new Response(res.stream).text());
+}
+
+export async function deleteLead(id) {
+  const res = await get(pathOf(id), { access: 'private', useCache: false });
+  if (!res || res.statusCode !== 200) return false;
+  await del(res.blob.url);
+  return true;
 }
 
 export async function readAllLeads() {
@@ -44,6 +52,17 @@ export function clean(value, limit) {
   return value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, limit);
 }
 
+// Like clean, but keeps line breaks (for comments).
+export function cleanText(value, limit) {
+  if (typeof value !== 'string') return '';
+  return value.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, limit);
+}
+
+// Last 9 digits: Czech numbers are 9 digits, with or without +420.
+export function phoneKey(phone) {
+  return String(phone || '').replace(/\D/g, '').slice(-9);
+}
+
 export function isAuthorized(req) {
   const expected = process.env.CRM_PASSWORD || '';
   const given = String(req.headers['x-crm-key'] || '');
@@ -54,4 +73,29 @@ export function isAuthorized(req) {
 export function newId() {
   // Sortable by time, random tail so ids cannot be guessed from each other.
   return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+}
+
+export function parseBody(req) {
+  let body = req.body;
+  if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = null; } }
+  return body && typeof body === 'object' ? body : null;
+}
+
+export function blankLead(now) {
+  return {
+    id: newId(),
+    createdAt: now,
+    updatedAt: now,
+    market: 'CZ',
+    source: 'landing',
+    name: '', phone: '', email: '', model: '', city: '', message: '', page: '',
+    utm: {}, fbclid: '',
+    status: 'new',
+    amount: '',
+    nextContact: '', nextAction: '',
+    lostReason: '',
+    deal: {},
+    comments: [],
+    history: [{ at: now, status: 'new' }],
+  };
 }

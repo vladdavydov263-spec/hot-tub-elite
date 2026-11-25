@@ -1,5 +1,6 @@
-// Public endpoint: the landing page POSTs a lead here. Stores it as status "new".
-import { saveLead, clean, newId } from './_lib.js';
+// Public endpoint: the landing page POSTs a lead here.
+// A repeat from the same phone number is added to the existing lead instead of creating a duplicate.
+import { saveLead, readAllLeads, clean, phoneKey, parseBody, blankLead } from './_lib.js';
 
 const ORIGINS = [
   'https://hottubelite.pl',
@@ -23,9 +24,8 @@ export default async function handler(req, res) {
   const origin = req.headers.origin || '';
   if (origin && !ORIGINS.includes(origin)) return res.status(403).json({ ok: false, error: 'forbidden_origin' });
 
-  let body = req.body;
-  if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = null; } }
-  if (!body || typeof body !== 'object') return res.status(400).json({ ok: false, error: 'bad_json' });
+  const body = parseBody(req);
+  if (!body) return res.status(400).json({ ok: false, error: 'bad_json' });
 
   // Honeypot: bots fill it, people never see it.
   if (clean(body.company, 100)) return res.status(200).json({ ok: true });
@@ -39,30 +39,39 @@ export default async function handler(req, res) {
     const v = clean(body[k], 200);
     if (v) utm[k] = v;
   }
-
   const now = new Date().toISOString();
-  const lead = {
-    id: newId(),
-    createdAt: now,
-    updatedAt: now,
-    market: clean(body.market, 10) || 'CZ',
-    name,
-    phone,
+  const incoming = {
+    name, phone,
     email: clean(body.email, 120),
     model: clean(body.model, 60),
     city: clean(body.city, 120),
     message: clean(body.message, 800),
-    page: clean(body.page, 300),
-    utm,
-    fbclid: clean(body.fbclid, 300),
-    status: 'new',
-    note: '',
-    amount: '',
-    nextContact: '',
-    history: [{ at: now, status: 'new' }],
   };
 
   try {
+    const key = phoneKey(phone);
+    const existing = key.length >= 9 ? (await readAllLeads()).find((l) => phoneKey(l.phone) === key) : null;
+
+    if (existing) {
+      const parts = [incoming.model, incoming.city, incoming.message].filter(Boolean).join(' · ');
+      existing.comments = [...(existing.comments || []), {
+        at: now, author: 'Сайт', text: 'Повторна заявка з сайту' + (parts ? ': ' + parts : ''),
+      }];
+      if (!existing.email && incoming.email) existing.email = incoming.email;
+      existing.repeats = (existing.repeats || 0) + 1;
+      existing.updatedAt = now;
+      await saveLead(existing);
+      return res.status(200).json({ ok: true, repeat: true });
+    }
+
+    const lead = {
+      ...blankLead(now),
+      ...incoming,
+      market: clean(body.market, 10) || 'CZ',
+      page: clean(body.page, 300),
+      utm,
+      fbclid: clean(body.fbclid, 300),
+    };
     await saveLead(lead);
   } catch (err) {
     console.error('saveLead failed', err && err.message);
