@@ -406,6 +406,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 const CONFIG = {
   // Same relay as the Polish page; it already accepts the hottubelite.pl origin.
   leadEndpoint: 'https://relay-mu-flame.vercel.app/api/lead',
+  // Mini CRM for the Czech leads (crm/ in this repo). Gets the same lead in parallel.
+  crmEndpoint: 'https://hte-crm.vercel.app/api/lead',
   metaPixelId: '443827546798815'
 };
 
@@ -444,9 +446,14 @@ form.addEventListener('submit', async e => {
 
   btn.disabled = true; const label = btn.textContent; btn.textContent = 'Odesílám…'; setMsg('', '');
   try {
-    const res = await fetch(CONFIG.leadEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-    const data = await res.json().catch(() => ({}));
-    if (res.ok && data.ok) {
+    const qs = new URLSearchParams(location.search);
+    const crmPayload = { ...payload, model: f.model.value, city, message: note, market: 'CZ', fbclid: qs.get('fbclid') || '' };
+    for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) crmPayload[k] = qs.get(k) || '';
+    const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(r => r.json().then(d => r.ok && d.ok, () => false), () => false);
+    // Telegram and CRM in parallel: the lead counts as sent if either one took it.
+    const [toTelegram, toCrm] = await Promise.all([post(CONFIG.leadEndpoint, payload), post(CONFIG.crmEndpoint, crmPayload)]);
+    if (toTelegram || toCrm) {
       form.reset();
       setMsg('Děkujeme! Poptávku jsme přijali a brzy se vám ozveme.', 'ok');
       if (window.fbq) window.fbq('track', 'Lead');

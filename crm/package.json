@@ -1,0 +1,8 @@
+{
+  "name": "hte-crm",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Mini CRM for Hot Tub Elite Czech leads",
+  "type": "module",
+  "dependencies": { "@vercel/blob": "^2.9.0" }
+}
