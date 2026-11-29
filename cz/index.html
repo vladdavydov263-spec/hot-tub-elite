@@ -377,7 +377,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       <label>E-mail (nepovinné)<input name="email" type="email" autocomplete="email"></label>
       <label>Poznámka (nepovinné)<textarea name="message" rows="3" placeholder="např. barva vany, venkovní nebo vnitřní kamna"></textarea></label>
       <input class="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <label class="consent"><input type="checkbox" id="lf-consent">Souhlasím se zpracováním osobních údajů za účelem odpovědi na poptávku.</label>
+      <label class="consent"><input type="checkbox" id="lf-consent">Souhlasím se zpracováním osobních údajů za účelem odpovědi na poptávku a s jejich předáním v zašifrované podobě společnosti Meta pro měření reklamy.</label>
       <div class="form-msg" id="lf-msg" role="status"></div>
       <button class="btn btn-main" id="lf-submit" type="submit">Odeslat poptávku</button>
     </form>
@@ -447,7 +447,11 @@ form.addEventListener('submit', async e => {
   btn.disabled = true; const label = btn.textContent; btn.textContent = 'Odesílám…'; setMsg('', '');
   try {
     const qs = new URLSearchParams(location.search);
-    const crmPayload = { ...payload, model: f.model.value, city, message: note, market: 'CZ', fbclid: qs.get('fbclid') || '' };
+    // One id for the browser Lead and the server (CAPI) Lead, so Meta counts them once.
+    const eventId = 'lead-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+    const cookie = n => (document.cookie.match('(?:^|; )' + n + '=([^;]*)') || [])[1] || '';
+    const crmPayload = { ...payload, model: f.model.value, city, message: note, market: 'CZ', fbclid: qs.get('fbclid') || '',
+      event_id: eventId, fbc: cookie('_fbc'), fbp: cookie('_fbp') };
     for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) crmPayload[k] = qs.get(k) || '';
     const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(r => r.json().then(d => r.ok && d.ok, () => false), () => false);
@@ -456,7 +460,8 @@ form.addEventListener('submit', async e => {
     if (toTelegram || toCrm) {
       form.reset();
       setMsg('Děkujeme! Poptávku jsme přijali a brzy se vám ozveme.', 'ok');
-      if (window.fbq) window.fbq('track', 'Lead');
+      // Browser Lead only with cookie consent; the CRM sends the server Lead for everyone.
+      if (window.fbq) window.fbq('track', 'Lead', {}, { eventID: eventId });
     } else {
       setMsg('Odeslání se nepovedlo. Zkuste to prosím za chvíli znovu.', 'err');
     }

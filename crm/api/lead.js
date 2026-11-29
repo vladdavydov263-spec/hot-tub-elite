@@ -1,5 +1,6 @@
 // Public endpoint: the landing page POSTs a lead here.
 // A repeat from the same phone number is added to the existing lead instead of creating a duplicate.
+import { sendLeadEvent } from './_capi.js';
 import { saveLead, readAllLeads, clean, phoneKey, parseBody, blankLead } from './_lib.js';
 
 const ORIGINS = [
@@ -61,7 +62,8 @@ export default async function handler(req, res) {
       existing.repeats = (existing.repeats || 0) + 1;
       existing.updatedAt = now;
       await saveLead(existing);
-      return res.status(200).json({ ok: true, repeat: true });
+      const capi = await sendLeadEvent(req, body, { ...existing, ...incoming });
+      return res.status(200).json({ ok: true, repeat: true, capi });
     }
 
     const lead = {
@@ -73,9 +75,10 @@ export default async function handler(req, res) {
       fbclid: clean(body.fbclid, 300),
     };
     await saveLead(lead);
+    const capi = await sendLeadEvent(req, body, lead);
+    return res.status(200).json({ ok: true, capi });
   } catch (err) {
     console.error('saveLead failed', err && err.message);
     return res.status(500).json({ ok: false, error: 'storage_failed' });
   }
-  return res.status(200).json({ ok: true });
 }
