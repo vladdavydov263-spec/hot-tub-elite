@@ -47,6 +47,11 @@ section{padding:84px 0}
 .logo{font-family:Fraunces,serif;font-weight:600;font-size:21px;text-decoration:none}
 .logo span{color:var(--wood)}
 .top .btn{padding:10px 18px;font-size:14px}
+.top .right{display:flex;align-items:center;gap:18px}
+.top .tel{font-weight:600;text-decoration:none;white-space:nowrap}
+.call{margin-top:18px;color:#d8d0c6}
+.call a{color:#fff;font-weight:600;font-size:20px;text-decoration:none;white-space:nowrap}
+footer .addr{display:grid;gap:2px}
 
 /* hero */
 .hero{padding:48px 0 72px}
@@ -183,7 +188,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <header class="top">
   <div class="wrap">
     <a class="logo" href="#">Hot Tub <span>Elite</span></a>
-    <a class="btn btn-main" href="#poptavka">Nezávazná nabídka</a>
+    <div class="right">
+      <a class="tel" href="tel:+420721439444">+420&nbsp;721&nbsp;439&nbsp;444</a>
+      <a class="btn btn-main" href="#poptavka">Nezávazná nabídka</a>
+    </div>
   </div>
 </header>
 
@@ -356,6 +364,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         <li>Hydro od 65&nbsp;000&nbsp;Kč</li>
         <li>Záruka 2 roky, platba při převzetí</li>
       </ul>
+      <p class="call">Raději zavoláte? Náš manažer pro ČR:<br><a href="tel:+420721439444">+420&nbsp;721&nbsp;439&nbsp;444</a></p>
     </div>
     <form id="leadForm" novalidate>
       <div class="row2">
@@ -387,7 +396,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
 <footer>
   <div class="wrap">
-    <span>© <span id="year"></span> Hot Tub Elite · koupací sudy s hydromasáží</span>
+    <span class="addr"><span>© <span id="year"></span> Hot Tub Elite · koupací sudy s hydromasáží</span><span>Nadarzyńska 28, 05-555 Przypki, Polsko · tel. <a href="tel:+420721439444">+420&nbsp;721&nbsp;439&nbsp;444</a></span></span>
     <a href="../polityka-prywatnosci.html">Zásady ochrany osobních údajů</a>
   </div>
 </footer>
