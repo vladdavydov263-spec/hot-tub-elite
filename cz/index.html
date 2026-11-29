@@ -462,6 +462,8 @@ form.addEventListener('submit', async e => {
       setMsg('Děkujeme! Poptávku jsme přijali a brzy se vám ozveme.', 'ok');
       // Browser Lead only with cookie consent; the CRM sends the server Lead for everyone.
       if (window.fbq) window.fbq('track', 'Lead', {}, { eventID: eventId });
+      // Short pause so the pixel request leaves before the page changes. No personal data in the URL.
+      setTimeout(() => { location.href = 'dekujeme/' + location.search; }, 600);
     } else {
       setMsg('Odeslání se nepovedlo. Zkuste to prosím za chvíli znovu.', 'err');
     }
