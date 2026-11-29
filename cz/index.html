@@ -152,6 +152,11 @@ input[aria-invalid=true]{border-color:var(--err)}
 footer{background:#0e1114;color:#8f877e;font-size:14px;padding:30px 0}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
+.reviews .rvgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+.rv{margin:0;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:12px}
+.rv .stars{color:#e0a43a;letter-spacing:2px}
+.rv blockquote{margin:0;font-size:15px;line-height:1.55;flex:1}
+.rv figcaption{font-size:13px;font-weight:600;color:var(--ink2)}
 .sticky-cta{display:none}
 .btn-wa{background:#25d366;color:#fff}
 .btn-wa:hover{background:#1ebe5a}
@@ -174,6 +179,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   .hero .wrap,.heat .wrap,.order .wrap,.guar .wrap{grid-template-columns:1fr;gap:28px}
   .hero-img{aspect-ratio:1/.82;order:-1}
   .mgrid{grid-template-columns:1fr}
+  .reviews .rvgrid{grid-template-columns:1fr 1fr}
   .steps{grid-template-columns:1fr 1fr}
   .gal{grid-template-columns:1fr 1fr;grid-auto-rows:170px}
   .gal .w2{grid-column:span 2}
@@ -183,6 +189,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   .trust li{padding:10px;font-size:12px}
   .trust b{font-size:13px}
   .steps{grid-template-columns:1fr}
+  .reviews .rvgrid{grid-template-columns:1fr}
   .pair,.row2{grid-template-columns:1fr}
   .top .btn{display:none}
   .cta-row .btn{flex:1 1 100%}
@@ -327,11 +334,20 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <span class="eyebrow">Jak to probíhá</span>
     <h2>Od poptávky ke koupeli</h2>
     <div class="steps">
-      <div class="step"><h3>Pošlete poptávku</h3><p>Stačí jméno a telefon. Formulář je dole na stránce.</p></div>
+      <div class="step"><h3>Pošlete poptávku</h3><p>Stačí jméno, telefon a e-mail. Formulář je dole na stránce.</p></div>
       <div class="step"><h3>Domluvíme výbavu</h3><p>Ozveme se a společně vybereme velikost, barvu vany, obklad a kamna.</p></div>
       <div class="step"><h3>Dovezeme sud</h3><p>Dodání trvá 1–3 týdny. Doprava do ČR stojí 300&nbsp;€.</p></div>
       <div class="step"><h3>Zaplatíte při převzetí</h3><p>Hotově nebo převodem, až když sud stojí u vás.</p></div>
     </div>
+  </div>
+</section>
+
+<section class="reviews">
+  <div class="wrap">
+    <span class="eyebrow">Recenze zákazníků</span>
+    <h2>Co říkají ti, kdo už sud mají</h2>
+    <p class="lead">Recenze zákazníků z Polska na Google, přeložené z polštiny.</p>
+    <div class="rvgrid"><figure class="rv"><div class="stars" aria-label="5 z 5">★★★★★</div><blockquote>„Před nákupem jsem měl obavy, protože firma má na internetu zatím málo recenzí. Nakonec jsem to riskl a dnes můžu říct, že to bylo velmi dobré rozhodnutí. Komunikace byla výborná, objednávka vyřízená velmi rychle a sud je solidně udělaný a vypadá skvěle.“</blockquote><figcaption>Artur · recenze z Google</figcaption></figure><figure class="rv"><div class="stars" aria-label="5 z 5">★★★★★</div><blockquote>„Firma, které se dá věřit. Bez komplikací, v domluveném termínu, solidně udělané. Mají vlastní dopravu, což oceňuji: sud byl bezpečně zajištěný a dorazil v pořádku i přes velkou vzdálenost.“</blockquote><figcaption>Marcin K. · recenze z Google</figcaption></figure><figure class="rv"><div class="stars" aria-label="5 z 5">★★★★★</div><blockquote>„Doporučuji. Rychlá realizace, plná profesionalita při montáži i zaškolení. Velmi dobrá podpora po prodeji.“</blockquote><figcaption>Łukasz S. · recenze z Google</figcaption></figure><figure class="rv"><div class="stars" aria-label="5 z 5">★★★★★</div><blockquote>„Vřele doporučuji. Všechno v domluveném termínu, dobrá komunikace. Už týden se z nákupu raduji.“</blockquote><figcaption>Marta J. · recenze z Google</figcaption></figure></div>
   </div>
 </section>
 
@@ -382,6 +398,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         <label>Jméno<input name="name" autocomplete="name" required></label>
         <label>Telefon<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+420" required></label>
       </div>
+      <label>E-mail<input name="email" type="email" autocomplete="email" inputmode="email" required></label>
       <details class="more">
         <summary>Upřesnit poptávku (nepovinné)</summary>
         <div class="inner">
@@ -397,7 +414,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         </label>
         <label>Obec nebo PSČ<input name="city" autocomplete="address-level2" placeholder="kam sud dovézt"></label>
       </div>
-      <label>E-mail<input name="email" type="email" autocomplete="email"></label>
       <label>Poznámka<textarea name="message" rows="3" placeholder="např. barva vany, venkovní nebo vnitřní kamna"></textarea></label>
         </div>
       </details>
@@ -461,6 +477,7 @@ form.addEventListener('submit', async e => {
   form.querySelectorAll('input').forEach(i => i.removeAttribute('aria-invalid'));
   if (name.length < 2) { f.name.setAttribute('aria-invalid', 'true'); return setMsg('Vyplňte prosím jméno.', 'err'); }
   if (phone.replace(/\D/g, '').length < 9) { f.phone.setAttribute('aria-invalid', 'true'); return setMsg('Zadejte prosím platné telefonní číslo.', 'err'); }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim())) { f.email.setAttribute('aria-invalid', 'true'); return setMsg('Zadejte prosím platný e-mail.', 'err'); }
   if (!document.getElementById('lf-consent').checked) return setMsg('Potvrďte prosím souhlas se zpracováním údajů.', 'err');
 
   const city = f.city.value.trim();
