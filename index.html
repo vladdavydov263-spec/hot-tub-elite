@@ -712,7 +712,7 @@ footer p.desc{color:var(--espresso-soft);font-size:.93rem;max-width:280px}
           <input type="hidden" name="model" id="lf-model" value="">
           <div class="hp" aria-hidden="true">
             <label for="lf-company">Nie wypełniaj tego pola</label>
-            <input type="text" id="lf-company" name="company" tabindex="-1" autocomplete="off">
+            <input type="text" id="lf-company" name="hp_x7" tabindex="-1" autocomplete="off">
           </div>
 
           <div class="consent">
@@ -1011,7 +1011,7 @@ form.addEventListener('submit', async e => {
     email: fields.email.value.trim(),
     message: fields.message.value.trim(),
     model: fields.model.value,
-    company: fields.company.value,
+    company: fields.hp_x7.value,
     page: location.href
   };
 

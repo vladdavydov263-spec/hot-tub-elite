@@ -28,8 +28,10 @@ export default async function handler(req, res) {
   const body = parseBody(req);
   if (!body) return res.status(400).json({ ok: false, error: 'bad_json' });
 
-  // Honeypot: bots fill it, people never see it.
-  if (clean(body.company, 100)) return res.status(200).json({ ok: true });
+  // Hidden trap field. Browser autofill can fill it for real people too, so the lead is kept
+  // and flagged instead of dropped, and no Meta Lead is sent for it.
+  const trapped = Boolean(clean(body.company, 100));
+  const TRAP_NOTE = 'Заповнене приховане поле: можливо бот, можливо автозаповнення браузера. Перевірити.';
 
   const name = clean(body.name, 80);
   const phone = clean(body.phone, 32);
@@ -62,7 +64,7 @@ export default async function handler(req, res) {
       existing.repeats = (existing.repeats || 0) + 1;
       existing.updatedAt = now;
       await saveLead(existing);
-      const capi = await sendLeadEvent(req, body, { ...existing, ...incoming });
+      const capi = trapped ? 'skipped_trap' : await sendLeadEvent(req, body, { ...existing, ...incoming });
       return res.status(200).json({ ok: true, repeat: true, capi });
     }
 
@@ -74,8 +76,9 @@ export default async function handler(req, res) {
       utm,
       fbclid: clean(body.fbclid, 300),
     };
+    if (trapped) lead.comments = [...(lead.comments || []), { at: now, author: 'Сайт', text: TRAP_NOTE }];
     await saveLead(lead);
-    const capi = await sendLeadEvent(req, body, lead);
+    const capi = trapped ? 'skipped_trap' : await sendLeadEvent(req, body, lead);
     return res.status(200).json({ ok: true, capi });
   } catch (err) {
     console.error('saveLead failed', err && err.message);
