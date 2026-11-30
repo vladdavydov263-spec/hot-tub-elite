@@ -145,6 +145,7 @@ section{padding:clamp(64px,9vw,120px) 0}
 /* order */
 .order{background:var(--forest);color:#EEF1EA}
 .order .grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);align-items:start}
+.order h2{font-size:clamp(40px,5.4vw,80px)}
 .order .lead{color:#C9D3C4;font-size:19px;margin:22px 0}
 .order .call{margin-top:26px;color:#C9D3C4}
 .order .call a{color:#fff;font-weight:700;font-size:20px;text-decoration:none;white-space:nowrap}
@@ -207,7 +208,8 @@ footer a:hover{color:#fff}
   .steps li:before{grid-row:span 2;font-size:36px}
   .warranty{grid-template-columns:1fr}
   .row2{grid-template-columns:1fr}
-  .sticky-cta{display:flex;position:fixed;left:12px;right:84px;bottom:12px;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .sticky-cta{display:flex;position:fixed;left:12px;right:84px;bottom:12px;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .2s,transform .2s,visibility .2s}
+  .past-hero .sticky-cta{opacity:1;visibility:visible;transform:none}
   .wa-float{right:12px;bottom:12px;width:56px;height:56px}
 }
 </style>
@@ -283,7 +285,7 @@ footer a:hover{color:#fff}
       </dl>
       <p class="hint">Zásuvku 230&nbsp;V potřebujete jen pro hydromasáž, vzduchové trysky a&nbsp;LED. Vodu ohřívá dřevo.</p>
     </div>
-    <figure><img src="img/zima-para.jpg" alt="Muž v kouřícím sudu za mrazivého večera" width="934" height="908" loading="lazy"></figure>
+    <figure><img src="img/vecer-svetla.jpg" alt="Večerní koupel v sudu pod světýlky, nad vodou pára" width="591" height="628" loading="lazy"></figure>
   </div>
 </section>
 
@@ -426,6 +428,8 @@ const CONFIG = {
 document.getElementById('year').textContent = new Date().getFullYear();
 
 // WhatsApp clicks: Contact, not Lead, so the Lead optimisation stays clean.
+// Mobile sticky CTA shows only once the hero buttons are out of view.
+new IntersectionObserver(([e]) => document.body.classList.toggle('past-hero', !e.isIntersecting)).observe(document.querySelector('.hero .cta-row'));
 document.querySelectorAll('.js-wa').forEach(a => a.addEventListener('click', () => { if (window.fbq) window.fbq('track', 'Contact', { content_name: 'whatsapp' }); }));
 document.querySelectorAll('.js-ask').forEach(a => a.addEventListener('click', () => {
   document.getElementById('lf-model').value = a.dataset.model;
