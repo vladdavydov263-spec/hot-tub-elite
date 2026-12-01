@@ -53,6 +53,17 @@ main{max-width:1400px;margin:0 auto;padding:14px 16px 60px}
 .col .lead{grid-template-columns:1fr;margin-bottom:6px;padding:9px 11px}
 .col .lead[draggable=true]{cursor:grab}
 .col .sum{font-size:12px;color:var(--ink2);margin:0 4px 6px}
+/* dashboard */
+.dtable td,.dtable th{padding:6px 8px}
+.dtable tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
+.dtable input{width:78px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;font:inherit;text-align:right}
+.funnel{display:grid;gap:6px}
+.funnel .st{display:grid;grid-template-columns:150px 1fr 150px;gap:10px;align-items:center;font-size:13px}
+@media (max-width:560px){.funnel .st{grid-template-columns:86px 1fr auto;gap:8px}}
+.funnel .bar{height:22px;background:#efebe4;border-radius:5px;overflow:hidden}
+.funnel .bar i{display:block;height:100%;background:var(--acc)}
+.warn{background:#fff6c9;color:#7a6200;border-radius:var(--r);padding:10px 12px;font-size:13px;margin-bottom:12px}
+.note{color:var(--ink2);font-size:12px;margin-top:10px}
 /* analytics */
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
 .panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;overflow-x:auto}
@@ -119,6 +130,7 @@ dt{color:var(--ink2)}dd{margin:0;word-break:break-word}
       <h1>Заявки CZ <small>Hot Tub Elite</small></h1>
       <div class="seg" id="views">
         <button data-v="list" class="on">Список</button>
+        <button data-v="dash">Дашборд</button>
         <button data-v="board">Дошка</button>
         <button data-v="stats">Аналітика</button>
       </div>
@@ -139,6 +151,7 @@ dt{color:var(--ink2)}dd{margin:0;word-break:break-word}
     </div>
     <div id="boardView" hidden><div class="board" id="board"></div></div>
     <div id="statsView" hidden></div>
+    <div id="dashView" hidden></div>
   </main>
 </div>
 
@@ -271,9 +284,11 @@ function render() {
   $('listView').hidden = view !== 'list';
   $('boardView').hidden = view !== 'board';
   $('statsView').hidden = view !== 'stats';
+  $('dashView').hidden = view !== 'dash';
   if (view === 'list') renderList();
   if (view === 'board') renderBoard();
   if (view === 'stats') renderStats();
+  if (view === 'dash') renderDash();
 }
 
 function card(l, compact) {
@@ -343,6 +358,126 @@ $('board').addEventListener('drop', async (e) => {
   } catch { await load(); }
 });
 
+/* ---------- dashboard ---------- */
+let dashRange = '30', ads = null, adsLoading = false;
+const usd = (n) => '$' + (Math.round(n * 100) / 100).toLocaleString('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const per = (a, b) => (b ? usd(a / b) : '—');
+const pct = (a, b) => (b ? (a / b * 100).toFixed(1) + '%' : '—');
+const isHot = (l) => ['thinking', 'agreed', 'sold'].includes(l.status);
+
+async function loadAds(fresh) {
+  if (adsLoading) return; adsLoading = true;
+  try {
+    const res = await fetch('/api/ads' + (fresh ? '?fresh=1' : ''), { headers: { 'x-crm-key': key } });
+    ads = await res.json();
+  } catch { ads = { ok: false, error: 'network' }; }
+  adsLoading = false;
+  if (view === 'dash') renderDash();
+}
+
+function renderDash() {
+  if (!ads) { $('dashView').innerHTML = '<div class="empty">Завантажую витрати…</div>'; loadAds(); return; }
+  const meta = ads.source === 'meta';
+  const rows = ads.rows || [], manual = ads.manual || {};
+  const first = [...rows.map((r) => r.date), ...Object.keys(manual), ...leads.map((l) => dayOf(l.createdAt))].sort()[0] || today();
+  const from = dayOf(new Date(Date.now() - (Number(dashRange) - 1) * 864e5).toISOString());
+  // Never list empty days before the first ad spend or lead.
+  const since = dashRange === 'all' || from < first ? first : from;
+  const days = [];
+  for (let d = new Date(since + 'T12:00:00Z'); dayOf(d.toISOString()) <= today(); d = new Date(d.getTime() + 864e5)) days.push(dayOf(d.toISOString()));
+
+  const day = (d) => {
+    const r = rows.filter((x) => x.date === d);
+    const ls = leads.filter((l) => dayOf(l.createdAt) === d);
+    const real = ls.filter((l) => l.status !== 'junk');
+    return {
+      d, spend: meta ? r.reduce((s, x) => s + x.spend, 0) : (manual[d] ?? null),
+      imp: r.reduce((s, x) => s + x.impressions, 0), clicks: r.reduce((s, x) => s + x.clicks, 0),
+      mleads: r.reduce((s, x) => s + x.metaLeads, 0),
+      crm: ls.length, real: real.length, hot: ls.filter(isHot).length, sold: ls.filter((l) => l.status === 'sold').length,
+    };
+  };
+  const D = days.map(day);
+  const T = D.reduce((t, x) => { for (const k of ['imp', 'clicks', 'mleads', 'crm', 'real', 'hot', 'sold']) t[k] += x[k]; t.spend += x.spend || 0; return t; },
+    { spend: 0, imp: 0, clicks: 0, mleads: 0, crm: 0, real: 0, hot: 0, sold: 0 });
+  const set = leads.filter((l) => dayOf(l.createdAt) >= since);
+  const reached = set.filter((l) => !['new', 'junk'].includes(l.status)).length;
+  const revenue = set.filter((l) => l.status === 'sold').reduce((s, l) => s + num(l.amount), 0);
+  const missingSpend = !meta && D.some((x) => x.spend === null && x.crm);
+
+  const dayRow = (x) => `<tr><td>${x.d.slice(8)}.${x.d.slice(5, 7)}</td>
+    <td class="n">${meta ? usd(x.spend) : `<input data-day="${x.d}" inputmode="decimal" value="${x.spend ?? ''}" placeholder="$">`}</td>
+    ${meta ? `<td class="n">${x.imp || ''}</td><td class="n">${x.clicks || ''}</td><td class="n">${pct(x.clicks, x.imp)}</td><td class="n">${x.mleads || ''}</td>` : ''}
+    <td class="n">${x.crm || ''}</td><td class="n">${x.real || ''}</td><td class="n">${x.spend && x.real ? usd(x.spend / x.real) : ''}</td>
+    <td class="n">${x.hot || ''}</td><td class="n">${x.sold || ''}</td></tr>`;
+
+  // Spend per ad set / ad, matched to CRM leads by utm_medium / utm_content (only with live Meta data).
+  const byKey = (spendKey, utmKey) => {
+    const m = new Map();
+    const g = (k) => m.get(k) || m.set(k, { spend: 0, mleads: 0, crm: 0, hot: 0, sold: 0 }).get(k);
+    if (meta) for (const r of rows) if (r.date >= since) { const x = g(r[spendKey] || '—'); x.spend += r.spend; x.mleads += r.metaLeads; }
+    for (const l of set) { const x = g(l.utm?.[utmKey] || '—'); x.crm++; if (isHot(l)) x.hot++; if (l.status === 'sold') x.sold++; }
+    return [...m.entries()].sort((a, b) => b[1].spend - a[1].spend || b[1].crm - a[1].crm);
+  };
+  const groupTable = (title, list) => `<div class="panel"><h3>${title}</h3><table>
+    <tr><th></th>${meta ? '<th class="n">Витрати</th><th class="n">Ліди Meta</th>' : ''}<th class="n">Заявки</th><th class="n">CPL</th><th class="n">Гарячі</th><th class="n">Продано</th></tr>
+    ${list.map(([k, g]) => `<tr><td>${esc(k)}</td>${meta ? `<td class="n">${usd(g.spend)}</td><td class="n">${g.mleads}</td>` : ''}<td class="n">${g.crm}</td><td class="n">${meta ? per(g.spend, g.crm) : '—'}</td><td class="n">${g.hot}</td><td class="n">${g.sold}</td></tr>`).join('') || '<tr><td class="meta">Немає даних</td></tr>'}
+  </table></div>`;
+
+  const stage = (name, n, top) => `<div class="st"><span>${name}</span><div class="bar"><i style="width:${top ? n / top * 100 : 0}%"></i></div><span>${n} · ${T.spend && n ? usd(T.spend / n) + ' за 1' : '—'}</span></div>`;
+
+  $('dashView').innerHTML = `
+    <div style="margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <div class="seg" id="drange">${[['7', '7 днів'], ['30', '30 днів'], ['all', 'Весь час']].map(([v, t]) => `<button data-r="${v}" class="${dashRange === v ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <span class="meta">${meta ? `Витрати з Meta${ads.fetchedAt ? ', оновлено ' + new Date(ads.fetchedAt).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' }) : ''}` : 'Витрати вводяться вручну'}</span>
+      ${meta ? '<button class="btn" id="adsFresh">Оновити з Meta</button>' : ''}
+    </div>
+    ${ads.stale || (ads.error && !meta) ? `<div class="warn">Meta не відповіла (${esc(ads.error)}). ${meta ? 'Показую останні збережені дані.' : 'Показую витрати, введені вручну.'}</div>` : ''}
+    ${meta && T.mleads > T.crm ? `<div class="warn">Meta нарахувала ${T.mleads} лідів, а в CRM ${T.crm} заявок. Різниця ${T.mleads - T.crm}: перевірте, чи не губляться заявки.</div>` : ''}
+    ${missingSpend ? '<div class="warn">Є дні із заявками без витрат. Впишіть витрати в таблицю, інакше ціна заявки буде неточна.</div>' : ''}
+    <div class="kpis">
+      <div class="kpi"><span>Витрати</span><b>${usd(T.spend)}</b></div>
+      ${meta ? `<div class="kpi"><span>Ліди в Meta</span><b>${T.mleads}</b></div>` : ''}
+      <div class="kpi"><span>Заявки в CRM</span><b>${T.crm}</b></div>
+      <div class="kpi"><span>Ціна цільової заявки</span><b>${per(T.spend, T.real)}</b></div>
+      <div class="kpi"><span>Гарячі (думає, домовились, продано)</span><b>${T.hot}</b></div>
+      <div class="kpi"><span>Ціна гарячої</span><b>${per(T.spend, T.hot)}</b></div>
+      <div class="kpi"><span>Продажі</span><b>${T.sold}</b></div>
+      <div class="kpi"><span>Ціна продажу</span><b>${per(T.spend, T.sold)}</b></div>
+      <div class="kpi"><span>Виручка</span><b>${kc(revenue)}</b></div>
+    </div>
+    <div class="grid2" style="margin-bottom:12px">
+      <div class="panel"><h3>Воронка</h3><div class="funnel">
+        ${stage('Заявки', T.crm, T.crm)}${stage('Цільові', T.real, T.crm)}${stage('Опрацьовано', reached, T.crm)}${stage('Гарячі', T.hot, T.crm)}${stage('Продано', T.sold, T.crm)}
+      </div></div>
+      <div class="panel"><h3>Заявки і витрати по днях</h3>
+        <div class="bars">${D.map((x) => `<div style="height:${x.crm / Math.max(1, ...D.map((y) => y.crm)) * 100}%" data-t="${x.d.slice(8)}.${x.d.slice(5, 7)}: ${x.crm} заявок${x.spend ? ', ' + usd(x.spend) : ''}"></div>`).join('')}</div>
+      </div>
+    </div>
+    <div class="panel" style="margin-bottom:12px"><h3>По днях</h3><table class="dtable">
+      <tr><th>Дата</th><th class="n">Витрати</th>${meta ? '<th class="n">Покази</th><th class="n">Кліки</th><th class="n">CTR</th><th class="n">Ліди Meta</th>' : ''}<th class="n">Заявки</th><th class="n">Цільові</th><th class="n">CPL</th><th class="n">Гарячі</th><th class="n">Продано</th></tr>
+      ${[...D].reverse().map(dayRow).join('')}
+      <tr class="sum"><td>Разом</td><td class="n">${usd(T.spend)}</td>${meta ? `<td class="n">${T.imp}</td><td class="n">${T.clicks}</td><td class="n">${pct(T.clicks, T.imp)}</td><td class="n">${T.mleads}</td>` : ''}<td class="n">${T.crm}</td><td class="n">${T.real}</td><td class="n">${per(T.spend, T.real)}</td><td class="n">${T.hot}</td><td class="n">${T.sold}</td></tr>
+    </table>
+    ${meta ? '' : '<p class="note">Впишіть витрати за день у доларах і натисніть Enter або клікніть поза полем. Коли підключимо Meta API, витрати, покази й кліки підтягнуться самі.</p>'}
+    </div>
+    <div class="grid2">
+      ${groupTable('Група оголошень (utm_medium)', byKey('adset', 'utm_medium'))}
+      ${groupTable('Оголошення / креатив (utm_content)', byKey('ad', 'utm_content'))}
+    </div>`;
+
+  $('drange').onclick = (e) => { const b = e.target.closest('[data-r]'); if (b) { dashRange = b.dataset.r; renderDash(); } };
+  if ($('adsFresh')) $('adsFresh').onclick = () => { ads = null; renderDash(); loadAds(true); };
+  $('dashView').querySelectorAll('input[data-day]').forEach((inp) => inp.addEventListener('change', async () => {
+    inp.disabled = true;
+    try {
+      const res = await fetch('/api/ads', { method: 'PUT', headers: { 'x-crm-key': key, 'Content-Type': 'application/json' }, body: JSON.stringify({ date: inp.dataset.day, spend: inp.value.trim() }) });
+      const data = await res.json();
+      if (data.ok) { ads.manual = data.manual; renderDash(); } else { inp.disabled = false; inp.style.borderColor = 'var(--err, #b3261e)'; }
+    } catch { inp.disabled = false; }
+  }));
+}
+
 /* ---------- analytics ---------- */
 function renderStats() {
   const since = statsRange === 'all' ? '' : dayOf(new Date(Date.now() - (Number(statsRange) - 1) * 864e5).toISOString());
@@ -408,7 +543,7 @@ $('views').addEventListener('click', (e) => {
   render();
 });
 $('q').addEventListener('input', render);
-$('reloadBtn').addEventListener('click', () => load().catch(() => showLogin('Не вдалося завантажити заявки, увійдіть ще раз')));
+$('reloadBtn').addEventListener('click', () => { ads = null; load().catch(() => showLogin('Не вдалося завантажити заявки, увійдіть ще раз')); });
 document.querySelector('main').addEventListener('click', (e) => { const c = e.target.closest('.lead'); if (c) openLead(c.dataset.id); });
 $('shade').addEventListener('click', closeLead);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeLead(); $('addModal').hidden = true; } });
