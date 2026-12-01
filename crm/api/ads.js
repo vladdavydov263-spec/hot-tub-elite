@@ -9,6 +9,8 @@ const MANUAL = 'ads/manual.json';
 const CACHE = 'ads/meta-cache.json';
 const CACHE_MS = 30 * 60 * 1000;
 const SINCE = '2026-11-20'; // first CZ ads ran on 25.11
+const FX = 'ads/fx.json';
+const FX_MS = 12 * 60 * 60 * 1000;
 
 async function readJson(path) {
   try {
@@ -61,6 +63,20 @@ async function fetchMeta() {
   return rows;
 }
 
+// CZK and EUR to USD (ECB rates via frankfurter.dev), cached for 12 hours, last good value on errors.
+async function fxRates() {
+  const cached = await readJson(FX);
+  if (cached && Date.now() - cached.at < FX_MS) return cached;
+  try {
+    const r = await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=CZK,EUR');
+    const d = await r.json();
+    if (!r.ok || !d.rates || !d.rates.CZK) throw new Error('fx');
+    const fx = { at: Date.now(), date: d.date, usdPerCzk: 1 / d.rates.CZK, usdPerEur: 1 / d.rates.EUR };
+    await writeJson(FX, fx);
+    return fx;
+  } catch { return cached; }
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (!isAuthorized(req)) return res.status(401).json({ ok: false, error: 'unauthorized' });
@@ -80,24 +96,25 @@ export default async function handler(req, res) {
 
   if (req.method !== 'GET') return res.status(405).json({ ok: false, error: 'method' });
 
-  const manual = (await readJson(MANUAL)) || {};
+  const [manualRaw, fx] = await Promise.all([readJson(MANUAL), fxRates()]);
+  const manual = manualRaw || {};
   if (!process.env.META_TOKEN || !process.env.META_AD_ACCOUNT) {
-    return res.status(200).json({ ok: true, source: 'manual', manual, rows: [] });
+    return res.status(200).json({ ok: true, source: 'manual', manual, rows: [], fx });
   }
 
   const fresh = req.query && req.query.fresh === '1';
   const cache = await readJson(CACHE);
   if (!fresh && cache && Date.now() - cache.at < CACHE_MS) {
-    return res.status(200).json({ ok: true, source: 'meta', manual, rows: cache.rows, fetchedAt: cache.at });
+    return res.status(200).json({ ok: true, source: 'meta', manual, rows: cache.rows, fetchedAt: cache.at, fx });
   }
   try {
     const rows = await fetchMeta();
     const at = Date.now();
     await writeJson(CACHE, { at, rows });
-    return res.status(200).json({ ok: true, source: 'meta', manual, rows, fetchedAt: at });
+    return res.status(200).json({ ok: true, source: 'meta', manual, rows, fetchedAt: at, fx });
   } catch (err) {
     // Meta down or token expired: show the last good data, or fall back to hand-typed spend.
-    if (cache) return res.status(200).json({ ok: true, source: 'meta', stale: true, error: err.message, manual, rows: cache.rows, fetchedAt: cache.at });
-    return res.status(200).json({ ok: true, source: 'manual', error: err.message, manual, rows: [] });
+    if (cache) return res.status(200).json({ ok: true, source: 'meta', stale: true, error: err.message, manual, rows: cache.rows, fetchedAt: cache.at, fx });
+    return res.status(200).json({ ok: true, source: 'manual', error: err.message, manual, rows: [], fx });
   }
 }

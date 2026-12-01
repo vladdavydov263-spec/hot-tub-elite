@@ -76,6 +76,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px}
 .kpi span{display:block;font-size:12px;color:var(--ink2)}
 .kpi b{font-size:22px}
+.kpi small{display:block;margin-top:2px}
 .bars{display:flex;align-items:flex-end;gap:3px;height:90px}
 .bars div{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px;position:relative}
 .bars div:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:11px;padding:2px 5px;border-radius:4px;white-space:nowrap}
@@ -201,6 +202,7 @@ let me = localStorage.getItem('hte_crm_user') || '';
 let leads = [];
 let filter = 'active';
 let view = 'list';
+let ads = null;
 let current = null;
 let statsRange = '30';
 
@@ -214,6 +216,10 @@ const waHref = (p) => { let d = p.replace(/\D/g, ''); if (d.length === 9) d = '4
 const modelOf = (l) => (l.model || '').replace(/^CZ · /, '');
 const num = (v) => parseFloat(String(v || '').replace(/\s/g, '').replace(',', '.')) || 0;
 const kc = (n) => n.toLocaleString('uk-UA') + ' Kč';
+// Everything money-related is shown in USD (like the ad spend); Kč stays small next to it.
+const fxRate = () => (ads && ads.fx && ads.fx.usdPerCzk) || 0;
+const toUsd = (czk) => czk * fxRate();
+const money = (czk) => (fxRate() ? `${usd(toUsd(czk))} <small class="meta">${kc(czk)}</small>` : kc(czk));
 const isOpen = (l) => !CLOSED.includes(l.status);
 const isDue = (l) => isOpen(l) && l.nextContact && l.nextContact <= today();
 const noTask = (l) => isOpen(l) && !l.nextContact;
@@ -248,6 +254,7 @@ $('loginForm').addEventListener('submit', async (e) => {
 });
 
 async function load() {
+  if (!ads) loadAds();
   const data = await api('GET');
   leads = data.leads;
   $('loginView').hidden = true; $('appView').hidden = false;
@@ -297,7 +304,7 @@ function card(l, compact) {
     ? `<div class="task${isDue(l) ? ' late' : ''}">${l.nextContact < today() ? '⚠ ' : ''}${esc(l.nextAction || "Зв'язатися")} · ${esc(l.nextContact.slice(8, 10) + '.' + l.nextContact.slice(5, 7))}</div>` : '';
   const badges = (l.source && l.source !== 'landing' ? `<span class="badge">${esc(SOURCES[l.source] || l.source)}</span>` : '') +
     (l.repeats ? `<span class="badge rep">×${l.repeats + 1}</span>` : '');
-  const amount = l.amount ? ` · ${kc(num(l.amount))}` : '';
+  const amount = l.amount ? ` · ${money(num(l.amount))}` : '';
   return `<div class="lead" data-id="${esc(l.id)}"${compact ? ' draggable="true"' : ''}>
     <div><div class="nm">${esc(l.name)}${badges}</div>
     <div class="meta">${compact ? '' : esc(l.phone) + ' · '}${esc(fmt(l.createdAt))}${compact ? '' : ' · ' + esc(modelOf(l) || '—')}${l.city ? ' · ' + esc(l.city) : ''}${amount}</div>
@@ -313,8 +320,8 @@ function renderList() {
   $('stats').innerHTML =
     `Заявок: <b>${leads.length}</b> · Продажів: <b>${sold.length}</b>` +
     (real ? ` · Конверсія: <b>${(sold.length / real * 100).toFixed(1)}%</b>` : '') +
-    ` · Продано на: <b>${kc(sold.reduce((s, l) => s + num(l.amount), 0))}</b>` +
-    (pipeline ? ` · У воронці: <b>${kc(pipeline)}</b>` : '');
+    ` · Продано на: <b>${money(sold.reduce((s, l) => s + num(l.amount), 0))}</b>` +
+    (pipeline ? ` · У воронці: <b>${money(pipeline)}</b>` : '');
   let rows = leads.filter(matches);
   // New leads first, then by task date: the list doubles as the day's to-do list.
   if (filter === 'due' || filter === 'active') {
@@ -330,7 +337,7 @@ function renderBoard() {
     const items = leads.filter((l) => l.status === s);
     const sum = items.reduce((t, l) => t + num(l.amount), 0);
     return `<div class="col" data-s="${s}"><h3><span>${label}</span><span>${items.length}</span></h3>
-      ${sum ? `<div class="sum">${kc(sum)}</div>` : ''}${items.map((l) => card(l, true)).join('')}</div>`;
+      ${sum ? `<div class="sum">${money(sum)}</div>` : ''}${items.map((l) => card(l, true)).join('')}</div>`;
   }).join('');
 }
 let dragId = null;
@@ -359,7 +366,7 @@ $('board').addEventListener('drop', async (e) => {
 });
 
 /* ---------- dashboard ---------- */
-let dashRange = '30', ads = null, adsLoading = false;
+let dashRange = '30', adsLoading = false;
 const usd = (n) => '$' + (Math.round(n * 100) / 100).toLocaleString('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const per = (a, b) => (b ? usd(a / b) : '—');
 const pct = (a, b) => (b ? (a / b * 100).toFixed(1) + '%' : '—');
@@ -372,7 +379,8 @@ async function loadAds(fresh) {
     ads = await res.json();
   } catch { ads = { ok: false, error: 'network' }; }
   adsLoading = false;
-  if (view === 'dash') renderDash();
+  if (view !== 'dash' && !fxRate()) return; // nothing new to show
+  render();
 }
 
 function renderDash() {
@@ -444,8 +452,10 @@ function renderDash() {
       <div class="kpi"><span>Ціна гарячої</span><b>${per(T.spend, T.hot)}</b></div>
       <div class="kpi"><span>Продажі</span><b>${T.sold}</b></div>
       <div class="kpi"><span>Ціна продажу</span><b>${per(T.spend, T.sold)}</b></div>
-      <div class="kpi"><span>Виручка</span><b>${kc(revenue)}</b></div>
+      <div class="kpi"><span>Виручка</span><b>${fxRate() ? usd(toUsd(revenue)) : kc(revenue)}</b>${fxRate() && revenue ? `<small class="meta">${kc(revenue)}</small>` : ''}</div>
+      <div class="kpi"><span>ROAS (виручка / витрати)</span><b>${fxRate() && T.spend && revenue ? (toUsd(revenue) / T.spend).toFixed(1) + '×' : '—'}</b></div>
     </div>
+    ${fxRate() ? `<p class="note" style="margin:-4px 0 12px">Курс ЄЦБ на ${ads.fx.date}: 1 $ = ${(1 / ads.fx.usdPerCzk).toFixed(2)} Kč. Суми угод вводяться в Kč, тут перераховані в долари.</p>` : ''}
     <div class="grid2" style="margin-bottom:12px">
       <div class="panel"><h3>Воронка</h3><div class="funnel">
         ${stage('Заявки', T.crm, T.crm)}${stage('Цільові', T.real, T.crm)}${stage('Опрацьовано', reached, T.crm)}${stage('Гарячі', T.hot, T.crm)}${stage('Продано', T.sold, T.crm)}
@@ -500,7 +510,7 @@ function renderStats() {
   };
   const table = (title, rows) => `<div class="panel"><h3>${title}</h3><table>
     <tr><th></th><th class="n">Заявок</th><th class="n">Нецільові</th><th class="n">Гарячі</th><th class="n">Продано</th><th class="n">Сума</th></tr>
-    ${rows.map(([k, g]) => `<tr><td>${esc(k)}</td><td class="n">${g.n}</td><td class="n">${g.junk}</td><td class="n">${g.work}</td><td class="n">${g.sold}</td><td class="n">${g.sum ? kc(g.sum) : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="meta">Немає даних</td></tr>'}
+    ${rows.map(([k, g]) => `<tr><td>${esc(k)}</td><td class="n">${g.n}</td><td class="n">${g.junk}</td><td class="n">${g.work}</td><td class="n">${g.sold}</td><td class="n">${g.sum ? money(g.sum) : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="meta">Немає даних</td></tr>'}
   </table></div>`;
 
   const oldest = leads.length ? new Date(leads[leads.length - 1].createdAt).getTime() : Date.now();
@@ -520,7 +530,7 @@ function renderStats() {
       <div class="kpi"><span>Опрацьовано</span><b>${reached.length}</b></div>
       <div class="kpi"><span>Продажів</span><b>${sold.length}</b></div>
       <div class="kpi"><span>Конверсія в продаж</span><b>${real.length ? (sold.length / real.length * 100).toFixed(1) + '%' : '—'}</b></div>
-      <div class="kpi"><span>Виручка</span><b>${kc(revenue)}</b></div>
+      <div class="kpi"><span>Виручка</span><b>${fxRate() ? usd(toUsd(revenue)) : kc(revenue)}</b>${fxRate() && revenue ? `<small class="meta">${kc(revenue)}</small>` : ''}</div>
     </div>
     <div class="panel" style="margin-bottom:12px"><h3>Заявки по днях</h3>
       <div class="bars">${perDay.map((n, i) => `<div style="height:${n / max * 100}%" data-t="${days[i].slice(8)}.${days[i].slice(5, 7)}: ${n}"></div>`).join('')}</div>
@@ -661,7 +671,7 @@ function priceHint() {
   const size = $('drawer').querySelector('[data-deal=size]')?.value;
   const p = PRICE[kit + '|' + size];
   const amount = $('drawer').querySelector('[data-f=amount]');
-  $('priceHint').innerHTML = p ? `Прайс ${esc(kit)} ${esc(size)} см: ${kc(num(p))} без доставки (+300 €). ${amount.value ? '' : '<button class="btn" id="usePrice" style="padding:2px 8px;font-size:12px">Підставити</button>'}` : '';
+  $('priceHint').innerHTML = p ? `Прайс ${esc(kit)} ${esc(size)} см: ${money(num(p))} без доставки (+300 €${ads && ads.fx ? ' ≈ ' + usd(300 * ads.fx.usdPerEur) : ''}). ${amount.value ? '' : '<button class="btn" id="usePrice" style="padding:2px 8px;font-size:12px">Підставити</button>'}` : '';
   const use = $('usePrice'); if (use) use.onclick = () => { amount.value = p; save({ amount: p }); priceHint(); };
 }
 
