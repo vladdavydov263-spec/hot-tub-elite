@@ -421,7 +421,7 @@ function renderDash() {
   };
   const groupTable = (title, list) => `<div class="panel"><h3>${title}</h3><table>
     <tr><th></th>${meta ? '<th class="n">Витрати</th><th class="n">Ліди Meta</th>' : ''}<th class="n">Заявки</th><th class="n">CPL</th><th class="n">Гарячі</th><th class="n">Продано</th></tr>
-    ${list.map(([k, g]) => `<tr><td>${esc(k)}</td>${meta ? `<td class="n">${usd(g.spend)}</td><td class="n">${g.mleads}</td>` : ''}<td class="n">${g.crm}</td><td class="n">${meta ? per(g.spend, g.crm) : '—'}</td><td class="n">${g.hot}</td><td class="n">${g.sold}</td></tr>`).join('') || '<tr><td class="meta">Немає даних</td></tr>'}
+    ${list.map(([k, g]) => `<tr><td>${esc(k)}</td>${meta ? `<td class="n">${g.spend ? usd(g.spend) : ''}</td><td class="n">${g.mleads || ''}</td>` : ''}<td class="n">${g.crm || ''}</td><td class="n">${meta && g.spend && g.crm ? per(g.spend, g.crm) : '—'}</td><td class="n">${g.hot}</td><td class="n">${g.sold}</td></tr>`).join('') || '<tr><td class="meta">Немає даних</td></tr>'}
   </table></div>`;
 
   const stage = (name, n, top) => `<div class="st"><span>${name}</span><div class="bar"><i style="width:${top ? n / top * 100 : 0}%"></i></div><span>${n} · ${T.spend && n ? usd(T.spend / n) + ' за 1' : '—'}</span></div>`;
