@@ -387,7 +387,6 @@ footer a:hover{color:#fff}
       <label>Poznámka<textarea name="message" rows="3" placeholder="např. barva vany, venkovní nebo vnitřní kamna"></textarea></label>
         </div>
       </details>
-      <input class="hp" name="hp_x7" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label class="consent"><input type="checkbox" id="lf-consent">Souhlasím se zpracováním osobních údajů za účelem odpovědi na poptávku a s jejich předáním v zašifrované podobě společnosti Meta pro měření reklamy.</label>
       <div class="form-msg" id="lf-msg" role="status"></div>
       <button class="btn btn-main" id="lf-submit" type="submit">Odeslat poptávku</button>
@@ -460,7 +459,7 @@ form.addEventListener('submit', async e => {
     // The relay has no city field, so the city rides in the message. "CZ" marks the market in Telegram.
     model: 'CZ · ' + f.model.value,
     message: [city && 'Obec/PSČ: ' + city, note].filter(Boolean).join(' | '),
-    company: f.hp_x7.value,
+    company: '', // trap field removed 01.12: in-app browsers filled it for real people
     page: location.href
   };
 

@@ -710,10 +710,6 @@ footer p.desc{color:var(--espresso-soft);font-size:.93rem;max-width:280px}
           <textarea id="lf-message" name="message" maxlength="800" placeholder="Interesujący model, termin, pytania..."></textarea>
 
           <input type="hidden" name="model" id="lf-model" value="">
-          <div class="hp" aria-hidden="true">
-            <label for="lf-company">Nie wypełniaj tego pola</label>
-            <input type="text" id="lf-company" name="hp_x7" tabindex="-1" autocomplete="off">
-          </div>
 
           <div class="consent">
             <input type="checkbox" id="lf-consent" required>
@@ -1012,7 +1008,7 @@ form.addEventListener('submit', async e => {
     email: fields.email.value.trim(),
     message: fields.message.value.trim(),
     model: fields.model.value,
-    company: fields.hp_x7.value,
+    company: '', // trap field removed 01.12: in-app browsers filled it for real people
     page: location.href
   };
 
