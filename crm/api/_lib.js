@@ -5,32 +5,29 @@ import { timingSafeEqual } from 'node:crypto';
 export const STATUSES = ['new', 'contacted', 'thinking', 'agreed', 'sold', 'lost', 'junk'];
 
 const PREFIX = 'leads/';
+const INDEX = 'index/leads.json';
 const pathOf = (id) => PREFIX + id + '.json';
+const sortLeads = (leads) => leads.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
-// Each lead is its own private blob, so updating one lead never races with a new one arriving.
-export async function saveLead(lead) {
-  await put(pathOf(lead.id), JSON.stringify(lead), {
-    access: 'private',
-    addRandomSuffix: false,
-    allowOverwrite: true,
-    contentType: 'application/json',
-  });
-}
-
-export async function readLead(id) {
-  const res = await get(pathOf(id), { access: 'private', useCache: false });
+async function getJson(path) {
+  const res = await get(path, { access: 'private', useCache: false });
   if (!res || res.statusCode !== 200) return null;
   return JSON.parse(await new Response(res.stream).text());
 }
 
-export async function deleteLead(id) {
-  const res = await get(pathOf(id), { access: 'private', useCache: false });
-  if (!res || res.statusCode !== 200) return false;
-  await del(res.blob.url);
-  return true;
+async function putJson(path, data) {
+  await put(path, JSON.stringify(data), {
+    access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json',
+  });
 }
 
-export async function readAllLeads() {
+// Every lead is kept twice: its own file leads/<id>.json (the source of truth) and one combined
+// index/leads.json that the CRM reads. Reading one index costs one Blob operation instead of one per
+// lead; reading file by file every minute used up the free Blob quota on 03.12.2026.
+
+// Rebuild the index from the per-lead files. Costs one list plus one read per lead: only when the
+// index is missing or someone presses reload with ?rebuild=1.
+export async function rebuildIndex() {
   const blobs = [];
   let cursor;
   do {
@@ -38,12 +35,40 @@ export async function readAllLeads() {
     blobs.push(...page.blobs);
     cursor = page.hasMore ? page.cursor : undefined;
   } while (cursor);
+  const leads = (await Promise.all(blobs.map(async (b) => {
+    try { return await getJson(b.pathname); } catch { return null; }
+  }))).filter(Boolean);
+  await putJson(INDEX, sortLeads(leads));
+  return leads;
+}
 
-  const leads = await Promise.all(blobs.map(async (b) => {
-    const id = b.pathname.slice(PREFIX.length, -'.json'.length);
-    try { return await readLead(id); } catch { return null; }
-  }));
-  return leads.filter(Boolean).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+export async function readAllLeads() {
+  let leads = null;
+  try { leads = await getJson(INDEX); } catch { leads = null; }
+  if (!Array.isArray(leads)) leads = await rebuildIndex();
+  return sortLeads(leads);
+}
+
+export async function readLead(id) {
+  return (await readAllLeads()).find((l) => l.id === id) || null;
+}
+
+async function updateIndex(change) {
+  const leads = await readAllLeads();
+  await putJson(INDEX, sortLeads(change(leads)));
+}
+
+export async function saveLead(lead) {
+  await putJson(pathOf(lead.id), lead);
+  await updateIndex((leads) => [lead, ...leads.filter((l) => l.id !== lead.id)]);
+}
+
+export async function deleteLead(id) {
+  const res = await get(pathOf(id), { access: 'private', useCache: false });
+  if (!res || res.statusCode !== 200) return false;
+  await del(res.blob.url);
+  await updateIndex((leads) => leads.filter((l) => l.id !== id));
+  return true;
 }
 
 // Strip control characters and cap length.

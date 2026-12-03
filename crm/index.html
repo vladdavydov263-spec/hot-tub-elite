@@ -730,7 +730,7 @@ $('csvBtn').addEventListener('click', () => {
 });
 
 // Pick up new leads without a manual refresh, but never while someone is working in a lead.
-setInterval(() => { if (key && !current && $('addModal').hidden && !document.hidden) load().catch(() => {}); }, 60000);
+setInterval(() => { if (key && !current && $('addModal').hidden && !document.hidden) load().catch(() => {}); }, 5 * 60000); // every 5 min: each read is a paid Blob operation
 
 if (key && me) load().catch(() => showLogin('Не вдалося завантажити заявки, увійдіть ще раз')); else showLogin();
 </script>

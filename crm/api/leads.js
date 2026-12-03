@@ -4,7 +4,7 @@
 //   PATCH   update one lead's working fields, or add a comment
 //   DELETE  remove a lead (duplicates, tests)
 import {
-  readAllLeads, readLead, saveLead, deleteLead, clean, cleanText, isAuthorized,
+  readAllLeads, rebuildIndex, readLead, saveLead, deleteLead, clean, cleanText, isAuthorized,
   parseBody, blankLead, phoneKey, STATUSES,
 } from './_lib.js';
 
@@ -20,7 +20,9 @@ export default async function handler(req, res) {
   const now = new Date().toISOString();
 
   if (req.method === 'GET') {
-    return res.status(200).json({ ok: true, leads: await readAllLeads() });
+    // ?rebuild=1 re-reads every lead file into the index (repair only, costs one read per lead).
+    const leads = req.query && req.query.rebuild === '1' ? await rebuildIndex() : await readAllLeads();
+    return res.status(200).json({ ok: true, leads });
   }
 
   const body = parseBody(req);
