@@ -58,8 +58,29 @@ async function updateIndex(change) {
   await putJson(INDEX, sortLeads(change(leads)));
 }
 
+// Copy of every lead in a Google Sheet (Apps Script web app from crm/google-sheet.gs), in case Blob
+// is down again. Runs alongside the Blob write so the copy lands even when Blob fails.
+export async function mirrorToSheet(leads) {
+  const url = process.env.SHEETS_WEBHOOK_URL;
+  if (!url) return 'off';
+  try {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ leads }),
+      redirect: 'follow',
+      signal: AbortSignal.timeout(8000),
+    });
+    return r.ok ? 'ok' : 'http_' + r.status;
+  } catch (err) {
+    console.error('sheet mirror failed', err && err.message);
+    return 'error';
+  }
+}
+
 export async function saveLead(lead) {
-  await putJson(pathOf(lead.id), lead);
+  const [blob] = await Promise.allSettled([putJson(pathOf(lead.id), lead), mirrorToSheet([lead])]);
+  if (blob.status === 'rejected') throw blob.reason;
   await updateIndex((leads) => [lead, ...leads.filter((l) => l.id !== lead.id)]);
 }
 

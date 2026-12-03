@@ -4,7 +4,7 @@
 //   PATCH   update one lead's working fields, or add a comment
 //   DELETE  remove a lead (duplicates, tests)
 import {
-  readAllLeads, rebuildIndex, readLead, saveLead, deleteLead, clean, cleanText, isAuthorized,
+  readAllLeads, rebuildIndex, mirrorToSheet, readLead, saveLead, deleteLead, clean, cleanText, isAuthorized,
   parseBody, blankLead, phoneKey, STATUSES,
 } from './_lib.js';
 
@@ -22,6 +22,8 @@ export default async function handler(req, res) {
   if (req.method === 'GET') {
     // ?rebuild=1 re-reads every lead file into the index (repair only, costs one read per lead).
     const leads = req.query && req.query.rebuild === '1' ? await rebuildIndex() : await readAllLeads();
+    // ?sheet=1 copies every lead to the Google Sheet (first fill or repair).
+    if (req.query && req.query.sheet === '1') return res.status(200).json({ ok: true, sheet: await mirrorToSheet(leads), count: leads.length });
     return res.status(200).json({ ok: true, leads });
   }
 
