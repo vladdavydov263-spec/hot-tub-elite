@@ -75,6 +75,9 @@ export default async function handler(req, res) {
       page: clean(body.page, 300),
       utm,
       fbclid: clean(body.fbclid, 300),
+      gclid: clean(body.gclid, 300),
+      gbraid: clean(body.gbraid, 300),
+      wbraid: clean(body.wbraid, 300),
     };
     if (trapped) lead.comments = [...(lead.comments || []), { at: now, author: 'Сайт', text: TRAP_NOTE }];
     await saveLead(lead);

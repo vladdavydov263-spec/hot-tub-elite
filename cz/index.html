@@ -327,7 +327,7 @@ footer a:hover{color:#fff}
   </div>
 </section>
 
-<section class="process">
+<section class="process" id="postup">
   <div class="wrap">
     <h2>Jak to probíhá</h2>
     <ol class="steps">
@@ -343,7 +343,7 @@ footer a:hover{color:#fff}
   </div>
 </section>
 
-<section class="faq">
+<section class="faq" id="otazky">
   <div class="wrap grid">
     <div>
       <h2>Časté otázky</h2>
@@ -425,8 +425,23 @@ const CONFIG = {
   leadEndpoint: 'https://relay-mu-flame.vercel.app/api/lead',
   // Mini CRM for the Czech leads (crm/ in this repo). Gets the same lead in parallel.
   crmEndpoint: 'https://hte-crm.vercel.app/api/lead',
-  metaPixelId: '443827546798815'
+  metaPixelId: '443827546798815',
+  // Google Ads: fill both from Tools > Conversions > the lead action > Tag setup (AW-… and the label).
+  // Empty means no Google tag is loaded at all.
+  googleAdsId: '',
+  googleAdsLeadLabel: ''
 };
+
+// Google click ids, kept for the session so a lead can later be matched to the click in Google Ads.
+const GCLID = (() => {
+  const q = new URLSearchParams(location.search), out = {};
+  for (const k of ['gclid', 'gbraid', 'wbraid']) {
+    let v = q.get(k) || '';
+    try { if (v) sessionStorage.setItem('hte_' + k, v); else v = sessionStorage.getItem('hte_' + k) || ''; } catch (e) {}
+    out[k] = v;
+  }
+  return out;
+})();
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -473,7 +488,7 @@ form.addEventListener('submit', async e => {
     // One id for the browser Lead and the server (CAPI) Lead, so Meta counts them once.
     const eventId = 'lead-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
     const cookie = n => (document.cookie.match('(?:^|; )' + n + '=([^;]*)') || [])[1] || '';
-    const crmPayload = { ...payload, model: f.model.value, city, message: note, market: 'CZ', fbclid: qs.get('fbclid') || '',
+    const crmPayload = { ...payload, model: f.model.value, city, message: note, market: 'CZ', fbclid: qs.get('fbclid') || '', ...GCLID,
       event_id: eventId, fbc: cookie('_fbc'), fbp: cookie('_fbp') };
     for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) crmPayload[k] = qs.get(k) || '';
     const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -485,6 +500,7 @@ form.addEventListener('submit', async e => {
       setMsg('Děkujeme! Poptávku jsme přijali a brzy se vám ozveme.', 'ok');
       // Browser Lead only with cookie consent; the CRM sends the server Lead for everyone.
       if (window.fbq && !payload.company) window.fbq('track', 'Lead', {}, { eventID: eventId });
+      if (window.gtag && CONFIG.googleAdsId && CONFIG.googleAdsLeadLabel) window.gtag('event', 'conversion', { send_to: CONFIG.googleAdsId + '/' + CONFIG.googleAdsLeadLabel, transaction_id: eventId });
       // Short pause so the pixel request leaves before the page changes. No personal data in the URL.
       setTimeout(() => { location.href = 'dekujeme/' + location.search; }, 600);
     } else {
@@ -498,6 +514,19 @@ form.addEventListener('submit', async e => {
 });
 
 /* Meta Pixel only after consent */
+/* Google Ads tag only after consent, same as the Meta Pixel (basic consent mode) */
+function loadGoogleAds() {
+  if (!CONFIG.googleAdsId || window.gtag) return;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag('consent', 'default', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
+  gtag('js', new Date());
+  gtag('config', CONFIG.googleAdsId);
+  const t = document.createElement('script'); t.async = true;
+  t.src = 'https://www.googletagmanager.com/gtag/js?id=' + CONFIG.googleAdsId;
+  document.head.appendChild(t);
+}
+
 function loadPixel() {
   if (!CONFIG.metaPixelId || window.fbq) return;
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -512,9 +541,9 @@ const KEY = 'hte_cookie_consent';
 const banner = document.getElementById('cookieBanner');
 let saved = null;
 try { saved = localStorage.getItem(KEY); } catch (e) {}
-if (saved === 'accepted') loadPixel();
+if (saved === 'accepted') { loadPixel(); loadGoogleAds(); }
 else if (saved !== 'rejected') banner.classList.add('show');
-function choose(v) { try { localStorage.setItem(KEY, v); } catch (e) {} banner.classList.remove('show'); if (v === 'accepted') loadPixel(); }
+function choose(v) { try { localStorage.setItem(KEY, v); } catch (e) {} banner.classList.remove('show'); if (v === 'accepted') { loadPixel(); loadGoogleAds(); } }
 document.getElementById('ckAccept').addEventListener('click', () => choose('accepted'));
 document.getElementById('ckReject').addEventListener('click', () => choose('rejected'));
 </script>
