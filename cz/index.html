@@ -518,7 +518,15 @@ form.addEventListener('submit', async e => {
     const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(r => r.json().then(d => r.ok && d.ok, () => false), () => false);
     // Telegram and CRM in parallel: the lead counts as sent if either one took it.
-    const [toTelegram, toCrm] = await Promise.all([post(CONFIG.leadEndpoint, payload), post(CONFIG.crmEndpoint, crmPayload)]);
+    // Telegram gets two more tries: on 07.12 a lead reached the CRM but its one Telegram request failed.
+    const postRetry = async (url, body, tries) => {
+      for (let i = 0; i < tries; i++) {
+        if (i) await new Promise(r => setTimeout(r, 1200 * i));
+        if (await post(url, body)) return true;
+      }
+      return false;
+    };
+    const [toTelegram, toCrm] = await Promise.all([postRetry(CONFIG.leadEndpoint, payload, 3), post(CONFIG.crmEndpoint, crmPayload)]);
     if (toTelegram || toCrm) {
       form.reset();
       setMsg('Děkujeme! Poptávku jsme přijali a brzy se vám ozveme.', 'ok');
