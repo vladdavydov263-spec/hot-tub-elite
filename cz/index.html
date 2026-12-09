@@ -462,7 +462,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
 // WhatsApp clicks: Contact, not Lead, so the Lead optimisation stays clean.
 // Mobile sticky CTA shows only once the hero buttons are out of view.
 // Christmas capacity: update XMAS.left after every sale (client's real count). Hidden after 24.12 or when sold out.
-const XMAS = { total: 10, left: 8, until: '2026-12-24' };
+const XMAS = { total: 10, left: 5, until: '2026-12-24' };
 if (new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' }) > XMAS.until || XMAS.left <= 0) {
   document.querySelectorAll('.js-xmas').forEach((el) => el.remove());
 } else {
