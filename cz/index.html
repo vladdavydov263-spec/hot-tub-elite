@@ -518,9 +518,7 @@ form.addEventListener('submit', async e => {
       event_id: eventId, fbc: cookie('_fbc'), fbp: cookie('_fbp') };
     for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) crmPayload[k] = qs.get(k) || '';
     const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      .then(r => r.json().then(d => r.ok && d.ok, () => false), () => false);
-    // Telegram and CRM in parallel: the lead counts as sent if either one took it.
-    // Telegram gets two more tries: on 07.12 a lead reached the CRM but its one Telegram request failed.
+      .then(r => r.json().then(d => (r.ok && d.ok ? d : false), () => false), () => false);
     const postRetry = async (url, body, tries) => {
       for (let i = 0; i < tries; i++) {
         if (i) await new Promise(r => setTimeout(r, 1200 * i));
@@ -528,8 +526,12 @@ form.addEventListener('submit', async e => {
       }
       return false;
     };
-    const [toTelegram, toCrm] = await Promise.all([postRetry(CONFIG.leadEndpoint, payload, 3), post(CONFIG.crmEndpoint, crmPayload)]);
-    if (toTelegram || toCrm) {
+    // One request to the CRM: it saves the lead and posts it to the Telegram group itself. The page
+    // messages the group directly only when the CRM did not confirm that (error, or silent for 10 s).
+    const crm = await Promise.race([post(CONFIG.crmEndpoint, { ...crmPayload, notify: true }),
+      new Promise(r => setTimeout(r, 10000, false))]);
+    const toTelegram = Boolean(crm.telegram) || await postRetry(CONFIG.leadEndpoint, payload, 3);
+    if (crm || toTelegram) {
       form.reset();
       setMsg('Děkujeme! Poptávku jsme přijali a brzy se vám ozveme.', 'ok');
       // Browser Lead only with cookie consent; the CRM sends the server Lead for everyone.

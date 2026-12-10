@@ -2,6 +2,7 @@
 // A repeat from the same phone number is added to the existing lead instead of creating a duplicate.
 import { sendLeadEvent } from './_capi.js';
 import { saveLead, readAllLeads, clean, phoneKey, parseBody, blankLead } from './_lib.js';
+import { sendTelegram } from './_telegram.js';
 
 const ORIGINS = [
   'https://hottubelite.pl',
@@ -15,6 +16,25 @@ function cors(req, res) {
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   res.setHeader('Vary', 'Origin');
+}
+
+// The page sends notify: true and leaves the Telegram message to us, so a lead cannot reach the CRM
+// and miss the group. Older cached copies of the page omit the flag and call /api/notify themselves.
+async function forwardToTelegram(body, saved, incoming) {
+  const sent = await sendTelegram({
+    ...incoming,
+    model: (clean(body.market, 10) || 'CZ') + ' · ' + incoming.model,
+    message: [incoming.city && 'Obec/PSČ: ' + incoming.city, incoming.message].filter(Boolean).join(' | '),
+    page: clean(body.page, 300),
+  }, 2);
+  if (!sent) {
+    saved.comments = [...(saved.comments || []), {
+      at: new Date().toISOString(), author: 'Сайт',
+      text: 'CRM не змогла надіслати заявку в Telegram-чат. Перевірити, чи вона там є.',
+    }];
+    try { await saveLead(saved); } catch (err) { console.error('saveLead note failed', err && err.message); }
+  }
+  return sent;
 }
 
 export default async function handler(req, res) {
@@ -42,6 +62,7 @@ export default async function handler(req, res) {
     const v = clean(body[k], 200);
     if (v) utm[k] = v;
   }
+  const notify = body.notify === true && !trapped;
   const now = new Date().toISOString();
   const incoming = {
     name, phone,
@@ -64,8 +85,11 @@ export default async function handler(req, res) {
       existing.repeats = (existing.repeats || 0) + 1;
       existing.updatedAt = now;
       await saveLead(existing);
-      const capi = trapped ? 'skipped_trap' : await sendLeadEvent(req, body, { ...existing, ...incoming });
-      return res.status(200).json({ ok: true, repeat: true, capi });
+      const [telegram, capi] = await Promise.all([
+        notify ? forwardToTelegram(body, existing, incoming) : false,
+        trapped ? 'skipped_trap' : sendLeadEvent(req, body, { ...existing, ...incoming }),
+      ]);
+      return res.status(200).json({ ok: true, repeat: true, telegram, capi });
     }
 
     const lead = {
@@ -81,8 +105,11 @@ export default async function handler(req, res) {
     };
     if (trapped) lead.comments = [...(lead.comments || []), { at: now, author: 'Сайт', text: TRAP_NOTE }];
     await saveLead(lead);
-    const capi = trapped ? 'skipped_trap' : await sendLeadEvent(req, body, lead);
-    return res.status(200).json({ ok: true, capi });
+    const [telegram, capi] = await Promise.all([
+      notify ? forwardToTelegram(body, lead, incoming) : false,
+      trapped ? 'skipped_trap' : sendLeadEvent(req, body, lead),
+    ]);
+    return res.status(200).json({ ok: true, telegram, capi });
   } catch (err) {
     console.error('saveLead failed', err && err.message);
     return res.status(500).json({ ok: false, error: 'storage_failed' });

@@ -10,10 +10,9 @@
  *   ALLOWED_ORIGIN      optional, comma-separated, defaults to the list below
  */
 
-export const config = { runtime: 'edge' };
+import { sendTelegram } from './_telegram.js';
 
-// Bot: @loghottube_bot. A chat id is inert without the token, so it is not a secret.
-const DEFAULT_CHAT_ID = '-1003956851336';
+export const config = { runtime: 'edge' };
 
 // Several origins, not one: during a domain move both addresses serve the site, and
 // a relay that knows only the new one silently rejects every lead from the old.
@@ -42,10 +41,6 @@ function clean(value, limit) {
   return value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, limit);
 }
 
-function escapeHtml(value) {
-  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
 function json(body, status, cors) {
   return new Response(JSON.stringify(body), {
     status,
@@ -54,8 +49,6 @@ function json(body, status, cors) {
 }
 
 export default async function handler(request) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID || DEFAULT_CHAT_ID;
   const allowedOrigins = (process.env.ALLOWED_ORIGIN || '')
     .split(',').map((o) => o.trim()).filter(Boolean);
   const allowed = allowedOrigins.length ? allowedOrigins : DEFAULT_ORIGINS;
@@ -66,7 +59,7 @@ export default async function handler(request) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   if (request.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405, cors);
 
-  if (!token) {
+  if (!process.env.TELEGRAM_BOT_TOKEN) {
     console.error('TELEGRAM_BOT_TOKEN is not set');
     return json({ ok: false, error: 'not_configured' }, 500, cors);
   }
@@ -99,34 +92,7 @@ export default async function handler(request) {
     return json({ ok: false, error: 'missing_fields' }, 422, cors);
   }
 
-  const lines = [
-    '\u{1F6C1} <b>Nowe zapytanie — Hot Tub Elite</b>',
-    '',
-    `<b>Imię:</b> ${escapeHtml(lead.name)}`,
-    `<b>Telefon:</b> ${escapeHtml(lead.phone)}`,
-  ];
-  if (lead.email) lines.push(`<b>E-mail:</b> ${escapeHtml(lead.email)}`);
-  if (lead.model) lines.push(`<b>Model:</b> ${escapeHtml(lead.model)}`);
-  if (lead.message) lines.push('', `<b>Wiadomość:</b> ${escapeHtml(lead.message)}`);
-  lines.push('', `<i>${escapeHtml(lead.page || 'strona główna')}</i>`);
-  lines.push(`<i>${new Date().toLocaleString('pl-PL', { timeZone: 'Europe/Warsaw' })}</i>`);
-
-  const telegram = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      chat_id: chatId,
-      text: lines.join('\n'),
-      parse_mode: 'HTML',
-      disable_web_page_preview: true,
-    }),
-  });
-
-  if (!telegram.ok) {
-    // Never log the token — the URL contains it, so log only the status and body.
-    console.error('telegram sendMessage failed', telegram.status, await telegram.text());
-    return json({ ok: false, error: 'telegram_failed' }, 502, cors);
-  }
+  if (!(await sendTelegram(lead))) return json({ ok: false, error: 'telegram_failed' }, 502, cors);
 
   return json({ ok: true }, 200, cors);
 }
