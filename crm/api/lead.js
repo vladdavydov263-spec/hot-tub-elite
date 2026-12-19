@@ -1,7 +1,7 @@
 // Public endpoint: the landing page POSTs a lead here.
 // A repeat from the same phone number is added to the existing lead instead of creating a duplicate.
 import { sendLeadEvent } from './_capi.js';
-import { saveLead, readAllLeads, clean, phoneKey, parseBody, blankLead } from './_lib.js';
+import { saveLead, readAllLeads, clean, phoneKey, parseBody, blankLead, channelOf } from './_lib.js';
 import { sendTelegram } from './_telegram.js';
 
 const ORIGINS = [
@@ -20,12 +20,13 @@ function cors(req, res) {
 
 // The page sends notify: true and leaves the Telegram message to us, so a lead cannot reach the CRM
 // and miss the group. Older cached copies of the page omit the flag and call /api/notify themselves.
-async function forwardToTelegram(body, saved, incoming) {
+async function forwardToTelegram(body, saved, incoming, channel) {
   const sent = await sendTelegram({
     ...incoming,
     model: (clean(body.market, 10) || 'CZ') + ' · ' + incoming.model,
     message: [incoming.city && 'Obec/PSČ: ' + incoming.city, incoming.message].filter(Boolean).join(' | '),
     page: clean(body.page, 300),
+    channel,
   }, 2);
   if (!sent) {
     saved.comments = [...(saved.comments || []), {
@@ -62,6 +63,16 @@ export default async function handler(req, res) {
     const v = clean(body[k], 200);
     if (v) utm[k] = v;
   }
+  // Where the visit came from (the page sends it since 19.12; older cached pages send nothing).
+  const source = {
+    referrer: clean(body.referrer, 300),
+    landing: clean(body.landing, 300),
+    fbclid: clean(body.fbclid, 300),
+    gclid: clean(body.gclid, 300),
+    gbraid: clean(body.gbraid, 300),
+    wbraid: clean(body.wbraid, 300),
+  };
+  const channel = channelOf({ ...source, utm });
   const notify = body.notify === true && !trapped;
   const now = new Date().toISOString();
   const incoming = {
@@ -79,14 +90,15 @@ export default async function handler(req, res) {
     if (existing) {
       const parts = [incoming.model, incoming.city, incoming.message].filter(Boolean).join(' · ');
       existing.comments = [...(existing.comments || []), {
-        at: now, author: 'Сайт', text: 'Повторна заявка з сайту' + (parts ? ': ' + parts : ''),
+        at: now, author: 'Сайт', text: 'Повторна заявка з сайту' + (parts ? ': ' + parts : '') + '. Джерело: ' + channel
+          + (source.landing ? ' · перша сторінка ' + source.landing.split('?')[0] : ''),
       }];
       if (!existing.email && incoming.email) existing.email = incoming.email;
       existing.repeats = (existing.repeats || 0) + 1;
       existing.updatedAt = now;
       await saveLead(existing);
       const [telegram, capi] = await Promise.all([
-        notify ? forwardToTelegram(body, existing, incoming) : false,
+        notify ? forwardToTelegram(body, existing, incoming, 'повторна заявка · ' + channel) : false,
         trapped ? 'skipped_trap' : sendLeadEvent(req, body, { ...existing, ...incoming }),
       ]);
       return res.status(200).json({ ok: true, repeat: true, telegram, capi });
@@ -98,15 +110,13 @@ export default async function handler(req, res) {
       market: clean(body.market, 10) || 'CZ',
       page: clean(body.page, 300),
       utm,
-      fbclid: clean(body.fbclid, 300),
-      gclid: clean(body.gclid, 300),
-      gbraid: clean(body.gbraid, 300),
-      wbraid: clean(body.wbraid, 300),
+      ...source,
+      channel,
     };
     if (trapped) lead.comments = [...(lead.comments || []), { at: now, author: 'Сайт', text: TRAP_NOTE }];
     await saveLead(lead);
     const [telegram, capi] = await Promise.all([
-      notify ? forwardToTelegram(body, lead, incoming) : false,
+      notify ? forwardToTelegram(body, lead, incoming, channel) : false,
       trapped ? 'skipped_trap' : sendLeadEvent(req, body, lead),
     ]);
     return res.status(200).json({ ok: true, telegram, capi });

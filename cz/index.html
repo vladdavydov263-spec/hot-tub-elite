@@ -220,6 +220,7 @@ footer a:hover{color:#fff}
   .wa-float{right:12px;bottom:12px;width:56px;height:56px}
 }
 </style>
+<script src="src.js"></script>
 </head>
 <body>
 <a class="skip" href="#poptavka">Přejít na poptávku</a>
@@ -495,9 +496,12 @@ form.addEventListener('submit', async e => {
     // One id for the browser Lead and the server (CAPI) Lead, so Meta counts them once.
     const eventId = 'lead-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
     const cookie = n => (document.cookie.match('(?:^|; )' + n + '=([^;]*)') || [])[1] || '';
-    const crmPayload = { ...payload, model: f.model.value, city, message: note, market: 'CZ', fbclid: qs.get('fbclid') || '', ...GCLID,
+    // Source of the visit (cz/src.js): survives a detour through the article pages, unlike location.search.
+    const src = window.hteSource ? window.hteSource() : { referrer: '', landing: '', utm: {}, fbclid: '' };
+    const crmPayload = { ...payload, model: f.model.value, city, message: note, market: 'CZ', fbclid: qs.get('fbclid') || src.fbclid || '', ...GCLID,
+      referrer: src.referrer, landing: src.landing,
       event_id: eventId, fbc: cookie('_fbc'), fbp: cookie('_fbp') };
-    for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) crmPayload[k] = qs.get(k) || '';
+    for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) crmPayload[k] = qs.get(k) || src.utm[k] || '';
     const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(r => r.json().then(d => (r.ok && d.ok ? d : false), () => false), () => false);
     const postRetry = async (url, body, tries) => {

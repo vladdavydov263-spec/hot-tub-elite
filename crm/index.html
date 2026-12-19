@@ -191,6 +191,12 @@ const STATUS = {
 };
 const CLOSED = ['sold', 'lost', 'junk'];
 const MODELS = ['Hydro + Air 205 cm', 'Hydro + Air 225 cm', 'Hydro 205 cm', 'Hydro 225 cm', 'Ještě nevím'];
+// Channel saved by /api/lead since 19.12; older leads get a best guess from what they stored.
+const channelOf = (l) => l.channel
+  || (l.source && l.source !== 'landing' ? SOURCES[l.source] || l.source
+  : l.fbclid || /^cz_/i.test(l.utm?.utm_source || '') ? 'Meta реклама'
+  : l.gclid || l.gbraid || l.wbraid ? 'Google Ads'
+  : 'Невідомо (до 19.12 джерело не зберігали)');
 const SOURCES = { landing: 'Сайт', manual: 'Вручну', phone: 'Дзвінок', whatsapp: 'WhatsApp', instagram: 'Instagram / FB', referral: 'Рекомендація', other: 'Інше' };
 const LOST = ['Дорого', 'Доставка дорога', 'Купив у іншого', 'Не на часі / весною', 'Не відповідає', 'Хоче забрати сам / шоурум', 'Інше'];
 const ACTIONS = ['Подзвонити', 'Надіслати e-mail', 'Надіслати фото', 'Узгодити доставку', 'Нагадати про оплату'];
@@ -536,6 +542,8 @@ function renderStats() {
       <div class="bars">${perDay.map((n, i) => `<div style="height:${n / max * 100}%" data-t="${days[i].slice(8)}.${days[i].slice(5, 7)}: ${n}"></div>`).join('')}</div>
     </div>
     <div class="grid2">
+      ${table('Канал (звідки прийшли)', group((l) => channelOf(l)))}
+      ${table('Перша сторінка візиту', group((l) => l.landing ? l.landing.split('?')[0].replace(/^\/cz\//, '/') || '/' : ''))}
       ${table('Кампанія (utm_campaign)', group((l) => l.utm?.utm_campaign || (l.source && l.source !== 'landing' ? SOURCES[l.source] : '')))}
       ${table('Плейсмент / креатив (utm_content)', group((l) => l.utm?.utm_content))}
       ${table('Модель', group((l) => modelOf(l)))}
@@ -634,6 +642,9 @@ function openLead(id) {
     <div class="sec"><h4>Звідки</h4>
       <dl>
         ${l.message ? `<dt>З форми</dt><dd>${esc(l.message)}</dd>` : ''}
+        <dt>Канал</dt><dd>${esc(channelOf(l))}</dd>
+        ${l.referrer ? `<dt>Перейшов з</dt><dd>${esc(l.referrer)}</dd>` : ''}
+        ${l.landing ? `<dt>Перша сторінка</dt><dd>${esc(l.landing.split('?')[0])}</dd>` : ''}
         ${utm ? `<dt>Реклама</dt><dd>${esc(utm)}</dd>` : ''}
         ${l.page ? `<dt>Сторінка</dt><dd>${esc(l.page.split('?')[0])}</dd>` : ''}
       </dl>
@@ -717,8 +728,8 @@ addForm.addEventListener('submit', async (e) => {
 $('csvBtn').addEventListener('click', () => {
   const cols = [['createdAt', 'Дата'], ['name', "Ім'я"], ['phone', 'Телефон'], ['email', 'E-mail'], ['city', 'Місто'], ['model', 'Модель'],
     ['status', 'Статус'], ['lostReason', 'Причина відмови'], ['amount', 'Сума'], ['nextAction', 'Наступний крок'], ['nextContact', 'Коли'],
-    ['source', 'Джерело'], ['utm_campaign', 'Кампанія'], ['utm_content', 'Креатив'], ['comments', 'Коментарі']];
-  const val = (l, c) => c === 'status' ? STATUS[l.status] : c === 'model' ? modelOf(l) : c === 'source' ? (SOURCES[l.source] || 'Сайт')
+    ['source', 'Джерело'], ['channel', 'Канал'], ['referrer', 'Перейшов з'], ['landing', 'Перша сторінка'], ['utm_campaign', 'Кампанія'], ['utm_content', 'Креатив'], ['comments', 'Коментарі']];
+  const val = (l, c) => c === 'channel' ? channelOf(l) : c === 'status' ? STATUS[l.status] : c === 'model' ? modelOf(l) : c === 'source' ? (SOURCES[l.source] || 'Сайт')
     : c.startsWith('utm_') ? (l.utm || {})[c] : c === 'comments' ? commentsOf(l).map((x) => `${x.author}: ${x.text}`).join(' | ')
     : c === 'createdAt' ? fmt(l.createdAt) : l[c];
   const cell = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';

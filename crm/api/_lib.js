@@ -104,6 +104,29 @@ export function cleanText(value, limit) {
   return value.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, limit);
 }
 
+// One readable channel per lead, from ad parameters first, then the referrer the page saw.
+// Search engines send only their origin (https://www.google.com/), so the search words are never known.
+export function channelOf({ referrer = '', utm = {}, fbclid = '', gclid = '', gbraid = '', wbraid = '' }) {
+  const src = String(utm.utm_source || '').toLowerCase();
+  if (fbclid || /^cz_|facebook|instagram|^fb$|^ig$|meta/.test(src)) return 'Meta реклама';
+  if (gclid || gbraid || wbraid) return 'Google Ads';
+  if (src) return 'UTM: ' + utm.utm_source;
+  if (!referrer) return 'Прямий захід / невідомо';
+  if (referrer.startsWith('android-app://com.google.android.googlequicksearchbox')) return 'Google пошук';
+  let host = '';
+  try { host = new URL(referrer).hostname.toLowerCase().replace(/^www\./, ''); } catch { return 'Інше: ' + referrer.slice(0, 60); }
+  if (/^email\.seznam\.cz$/.test(host)) return 'Пошта (Seznam)';
+  if (/(^|\.)seznam\.cz$/.test(host)) return 'Seznam пошук';
+  if (/(^|\.)google\.[a-z.]+$/.test(host)) return host.startsWith('mail.') ? 'Пошта (Gmail)' : 'Google пошук';
+  if (/(^|\.)(bing\.com|duckduckgo\.com|yahoo\.com|ecosia\.org|yandex\.[a-z]+)$/.test(host)) return 'Інший пошук (' + host + ')';
+  if (/(^|\.)(facebook\.com|fb\.com|instagram\.com|messenger\.com)$/.test(host)) return 'Facebook / Instagram без реклами';
+  if (/(^|\.)(chatgpt\.com|openai\.com|perplexity\.ai|gemini\.google\.com|claude\.ai|copilot\.microsoft\.com)$/.test(host)) return 'ШІ-чат (' + host + ')';
+  if (/^(mail|webmail|outlook)\.|(^|\.)outlook\.(live\.)?com$/.test(host)) return 'Пошта (' + host + ')';
+  if (/(^|\.)hottubelite\./.test(host)) return 'Сайт ' + host;
+  if (/(^|\.)firmy\.cz$/.test(host)) return 'Firmy.cz';
+  return 'Інше: ' + host;
+}
+
 // Last 9 digits: Czech numbers are 9 digits, with or without +420.
 export function phoneKey(phone) {
   return String(phone || '').replace(/\D/g, '').slice(-9);

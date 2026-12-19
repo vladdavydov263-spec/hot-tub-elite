@@ -26,6 +26,7 @@ export async function sendTelegram(lead, tries = 1) {
   if (lead.email) lines.push(`<b>E-mail:</b> ${escapeHtml(lead.email)}`);
   if (lead.model) lines.push(`<b>Model:</b> ${escapeHtml(lead.model)}`);
   if (lead.message) lines.push('', `<b>Wiadomość:</b> ${escapeHtml(lead.message)}`);
+  if (lead.channel) lines.push('', `<b>Джерело:</b> ${escapeHtml(lead.channel)}`);
   lines.push('', `<i>${escapeHtml(lead.page || 'strona główna')}</i>`);
   lines.push(`<i>${new Date().toLocaleString('pl-PL', { timeZone: 'Europe/Warsaw' })}</i>`);
 
