@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://hottubelite.pl/</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -23,7 +24,7 @@
   </url>
   <url>
     <loc>https://hottubelite.pl/cz/koupaci-sud-na-drevo/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -43,7 +44,7 @@
   </url>
   <url>
     <loc>https://hottubelite.pl/cz/koupaci-sud-z-polska/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <priority>0.7</priority>
   </url>
 </urlset>
