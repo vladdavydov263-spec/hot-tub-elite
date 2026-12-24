@@ -9,10 +9,12 @@ const GRAPH = 'https://graph.facebook.com/v21.0';
 const sha = (v) => createHash('sha256').update(v).digest('hex');
 const norm = (v) => String(v || '').trim().toLowerCase();
 
-// Czech numbers are 9 digits; Meta wants the country code without "+" or leading zeros.
-function normPhone(phone) {
+// Meta wants the country code without "+" or leading zeros. Local numbers: 9 digits in Czechia,
+// 0 + 9 digits in Slovakia (0903 123 456).
+function normPhone(phone, market) {
   let d = String(phone || '').replace(/\D/g, '').replace(/^00/, '');
-  if (d.length === 9) d = '420' + d;
+  if (market === 'SK' && d.length === 10 && d[0] === '0') d = d.slice(1);
+  if (d.length === 9) d = (market === 'SK' ? '421' : '420') + d;
   return d;
 }
 
@@ -34,10 +36,11 @@ export async function sendLeadEvent(req, body, lead) {
   if (!token) return 'skipped_no_token';
 
   const nowMs = Date.now();
+  const market = String(body.market || '').trim().toUpperCase() === 'SK' ? 'SK' : 'CZ';
   const [first, ...rest] = norm(lead.name).split(/\s+/);
   const user = {
-    ph: [sha(normPhone(lead.phone))],
-    country: [sha('cz')],
+    ph: [sha(normPhone(lead.phone, market))],
+    country: [sha(market.toLowerCase())],
     client_ip_address: clientIp(req) || undefined,
     client_user_agent: String(req.headers['user-agent'] || '') || undefined,
   };

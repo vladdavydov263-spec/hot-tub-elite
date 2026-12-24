@@ -194,7 +194,7 @@ const MODELS = ['Hydro + Air 205 cm', 'Hydro + Air 225 cm', 'Hydro 205 cm', 'Hyd
 // Channel saved by /api/lead since 19.12; older leads get a best guess from what they stored.
 const channelOf = (l) => l.channel
   || (l.source && l.source !== 'landing' ? SOURCES[l.source] || l.source
-  : l.fbclid || /^cz_/i.test(l.utm?.utm_source || '') ? 'Meta реклама'
+  : l.fbclid || /^(cz|sk)_/i.test(l.utm?.utm_source || '') ? 'Meta реклама'
   : l.gclid || l.gbraid || l.wbraid ? 'Google Ads'
   : 'Невідомо (до 19.12 джерело не зберігали)');
 const SOURCES = { landing: 'Сайт', manual: 'Вручну', phone: 'Дзвінок', whatsapp: 'WhatsApp', instagram: 'Instagram / FB', referral: 'Рекомендація', other: 'Інше' };
@@ -202,6 +202,8 @@ const LOST = ['Дорого', 'Доставка дорога', 'Купив у і
 const ACTIONS = ['Подзвонити', 'Надіслати e-mail', 'Надіслати фото', 'Узгодити доставку', 'Нагадати про оплату'];
 // Prices from the client's notes, CZK, without delivery.
 const PRICE = { 'Hydro + Air|205': '69700', 'Hydro + Air|225': '75500', 'Hydro|205': '65000', 'Hydro|225': '70000' };
+// Slovak prices, EUR, without delivery. Amounts are stored in Kč for every market, so these are converted by the ECB rate.
+const PRICE_SK = { 'Hydro + Air|205': 2850, 'Hydro + Air|225': 3090, 'Hydro|205': 2650, 'Hydro|225': 2850 };
 
 let key = localStorage.getItem('hte_crm_key') || '';
 let me = localStorage.getItem('hte_crm_user') || '';
@@ -218,8 +220,10 @@ const fmt = (iso) => new Date(iso).toLocaleString('uk-UA', { timeZone: 'Europe/P
 const dayOf = (iso) => new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
 const today = () => dayOf(new Date().toISOString());
 const telHref = (p) => 'tel:' + p.replace(/[^\d+]/g, '');
-const waHref = (p) => { let d = p.replace(/\D/g, ''); if (d.length === 9) d = '420' + d; return 'https://wa.me/' + d; };
-const modelOf = (l) => (l.model || '').replace(/^CZ · /, '');
+const isSk = (l) => l.market === 'SK' || /^SK · /.test(l.model || '');
+const waHref = (p, sk) => { let d = p.replace(/\D/g, '').replace(/^00/, ''); if (sk && d.length === 10 && d[0] === '0') d = d.slice(1); if (d.length === 9) d = (sk ? '421' : '420') + d; return 'https://wa.me/' + d; };
+// Slovak leads are marked "SK ·" in lists.
+const modelOf = (l) => (isSk(l) ? 'SK · ' : '') + (l.model || '').replace(/^(CZ|SK) · /, '');
 const num = (v) => parseFloat(String(v || '').replace(/\s/g, '').replace(',', '.')) || 0;
 const kc = (n) => n.toLocaleString('uk-UA') + ' Kč';
 // Everything money-related is shown in USD (like the ad spend); Kč stays small next to it.
@@ -577,7 +581,7 @@ function openLead(id) {
   if (!current) return;
   const l = current;
   const d = l.deal || {};
-  const m = modelOf(l);
+  const m = (l.model || '').replace(/^(CZ|SK) · /, '');
   const utm = Object.entries(l.utm || {}).map(([k, v]) => `${k.replace('utm_', '')}: ${v}`).join(' · ');
   const comments = commentsOf(l);
   $('drawer').innerHTML = `
@@ -588,7 +592,7 @@ function openLead(id) {
     </div>
     <div class="row">
       <a href="${telHref(l.phone)}">📞 ${esc(l.phone)}</a>
-      <a href="${waHref(l.phone)}" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="${waHref(l.phone, isSk(l))}" target="_blank" rel="noopener">WhatsApp</a>
       ${l.email ? `<a href="mailto:${esc(l.email)}">✉️ E-mail</a>` : ''}
     </div>
     <div class="saved" id="saved"></div>
@@ -680,9 +684,11 @@ function openLead(id) {
 function priceHint() {
   const kit = $('drawer').querySelector('[data-deal=kit]')?.value;
   const size = $('drawer').querySelector('[data-deal=size]')?.value;
-  const p = PRICE[kit + '|' + size];
+  const eur = current && isSk(current) ? PRICE_SK[kit + '|' + size] : 0;
+  const rate = ads && ads.fx && ads.fx.usdPerCzk ? ads.fx.usdPerEur / ads.fx.usdPerCzk : 0;
+  const p = current && isSk(current) ? (eur && rate ? String(Math.round(eur * rate)) : '') : PRICE[kit + '|' + size];
   const amount = $('drawer').querySelector('[data-f=amount]');
-  $('priceHint').innerHTML = p ? `Прайс ${esc(kit)} ${esc(size)} см: ${money(num(p))} без доставки (+300 €${ads && ads.fx ? ' ≈ ' + usd(300 * ads.fx.usdPerEur) : ''}). ${amount.value ? '' : '<button class="btn" id="usePrice" style="padding:2px 8px;font-size:12px">Підставити</button>'}` : '';
+  $('priceHint').innerHTML = p ? `Прайс ${esc(kit)} ${esc(size)} см: ${eur ? eur + ' € = ' : ''}${money(num(p))} без доставки (+300 €${ads && ads.fx ? ' ≈ ' + usd(300 * ads.fx.usdPerEur) : ''}). ${amount.value ? '' : '<button class="btn" id="usePrice" style="padding:2px 8px;font-size:12px">Підставити</button>'}` : '';
   const use = $('usePrice'); if (use) use.onclick = () => { amount.value = p; save({ amount: p }); priceHint(); };
 }
 

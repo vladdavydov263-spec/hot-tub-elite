@@ -108,7 +108,7 @@ export function cleanText(value, limit) {
 // Search engines send only their origin (https://www.google.com/), so the search words are never known.
 export function channelOf({ referrer = '', utm = {}, fbclid = '', gclid = '', gbraid = '', wbraid = '' }) {
   const src = String(utm.utm_source || '').toLowerCase();
-  if (fbclid || /^cz_|facebook|instagram|^fb$|^ig$|meta/.test(src)) return 'Meta реклама';
+  if (fbclid || /^(cz|sk)_|facebook|instagram|^fb$|^ig$|meta/.test(src)) return 'Meta реклама';
   if (gclid || gbraid || wbraid) return 'Google Ads';
   if (src) return 'UTM: ' + utm.utm_source;
   if (!referrer) return 'Прямий захід / невідомо';
