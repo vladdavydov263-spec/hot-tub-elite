@@ -380,6 +380,8 @@ let dashRange = '30', adsLoading = false;
 const usd = (n) => '$' + (Math.round(n * 100) / 100).toLocaleString('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const per = (a, b) => (b ? usd(a / b) : '—');
 const pct = (a, b) => (b ? (a / b * 100).toFixed(1) + '%' : '—');
+// Sales and revenue belong to the day the deal was marked sold, not the day the lead came in.
+const soldDay = (l) => dayOf((l.history || []).filter((h) => h.status === 'sold').pop()?.at || l.createdAt);
 const isHot = (l) => ['thinking', 'agreed', 'sold'].includes(l.status);
 
 async function loadAds(fresh) {
@@ -398,12 +400,13 @@ function renderDash() {
   const meta = ads.source === 'meta';
   const rows = ads.rows || [], manual = ads.manual || {};
   const first = [...rows.map((r) => r.date), ...Object.keys(manual), ...leads.map((l) => dayOf(l.createdAt))].sort()[0] || today();
-  const from = dayOf(new Date(Date.now() - (Number(dashRange) - 1) * 864e5).toISOString());
+  const from = dashRange === 'all' ? first : dayOf(new Date(Date.now() - (Number(dashRange) - 1) * 864e5).toISOString());
   // Never list empty days before the first ad spend or lead.
-  const since = dashRange === 'all' || from < first ? first : from;
+  const since = from < first ? first : from;
   const days = [];
   for (let d = new Date(since + 'T12:00:00Z'); dayOf(d.toISOString()) <= today(); d = new Date(d.getTime() + 864e5)) days.push(dayOf(d.toISOString()));
 
+  const sales = leads.filter((l) => l.status === 'sold' && soldDay(l) >= since);
   const day = (d) => {
     const r = rows.filter((x) => x.date === d);
     const ls = leads.filter((l) => dayOf(l.createdAt) === d);
@@ -412,7 +415,7 @@ function renderDash() {
       d, spend: meta ? r.reduce((s, x) => s + x.spend, 0) : (manual[d] ?? null),
       imp: r.reduce((s, x) => s + x.impressions, 0), clicks: r.reduce((s, x) => s + x.clicks, 0),
       mleads: r.reduce((s, x) => s + x.metaLeads, 0),
-      crm: ls.length, real: real.length, hot: ls.filter(isHot).length, sold: ls.filter((l) => l.status === 'sold').length,
+      crm: ls.length, real: real.length, hot: ls.filter(isHot).length, sold: sales.filter((l) => soldDay(l) === d).length,
     };
   };
   const D = days.map(day);
@@ -420,7 +423,8 @@ function renderDash() {
     { spend: 0, imp: 0, clicks: 0, mleads: 0, crm: 0, real: 0, hot: 0, sold: 0 });
   const set = leads.filter((l) => dayOf(l.createdAt) >= since);
   const reached = set.filter((l) => !['new', 'junk'].includes(l.status)).length;
-  const revenue = set.filter((l) => l.status === 'sold').reduce((s, l) => s + num(l.amount), 0);
+  const soldOfSet = set.filter((l) => l.status === 'sold').length;
+  const revenue = sales.reduce((s, l) => s + num(l.amount), 0);
   const missingSpend = !meta && D.some((x) => x.spend === null && x.crm);
 
   const dayRow = (x) => `<tr><td>${x.d.slice(8)}.${x.d.slice(5, 7)}</td>
@@ -434,7 +438,8 @@ function renderDash() {
     const m = new Map();
     const g = (k) => m.get(k) || m.set(k, { spend: 0, mleads: 0, crm: 0, hot: 0, sold: 0 }).get(k);
     if (meta) for (const r of rows) if (r.date >= since) { const x = g(r[spendKey] || '—'); x.spend += r.spend; x.mleads += r.metaLeads; }
-    for (const l of set) { const x = g(l.utm?.[utmKey] || '—'); x.crm++; if (isHot(l)) x.hot++; if (l.status === 'sold') x.sold++; }
+    for (const l of set) { const x = g(l.utm?.[utmKey] || '—'); x.crm++; if (isHot(l)) x.hot++; }
+    for (const l of sales) g(l.utm?.[utmKey] || '—').sold++;
     return [...m.entries()].sort((a, b) => b[1].spend - a[1].spend || b[1].crm - a[1].crm);
   };
   const groupTable = (title, list) => `<div class="panel"><h3>${title}</h3><table>
@@ -465,10 +470,11 @@ function renderDash() {
       <div class="kpi"><span>Виручка</span><b>${fxRate() ? usd(toUsd(revenue)) : kc(revenue)}</b>${fxRate() && revenue ? `<small class="meta">${kc(revenue)}</small>` : ''}</div>
       <div class="kpi"><span>ROAS (виручка / витрати)</span><b>${fxRate() && T.spend && revenue ? (toUsd(revenue) / T.spend).toFixed(1) + '×' : '—'}</b></div>
     </div>
+    <p class="note" style="margin:-4px 0 12px">Продажі, виручка й ROAS рахуються за датою продажу, заявки й воронка за датою заявки.</p>
     ${fxRate() ? `<p class="note" style="margin:-4px 0 12px">Курс ЄЦБ на ${ads.fx.date}: 1 $ = ${(1 / ads.fx.usdPerCzk).toFixed(2)} Kč. Суми угод вводяться в Kč, тут перераховані в долари.</p>` : ''}
     <div class="grid2" style="margin-bottom:12px">
       <div class="panel"><h3>Воронка</h3><div class="funnel">
-        ${stage('Заявки', T.crm, T.crm)}${stage('Цільові', T.real, T.crm)}${stage('Опрацьовано', reached, T.crm)}${stage('Гарячі', T.hot, T.crm)}${stage('Продано', T.sold, T.crm)}
+        ${stage('Заявки', T.crm, T.crm)}${stage('Цільові', T.real, T.crm)}${stage('Опрацьовано', reached, T.crm)}${stage('Гарячі', T.hot, T.crm)}${stage('Продано з цих заявок', soldOfSet, T.crm)}
       </div></div>
       <div class="panel"><h3>Заявки і витрати по днях</h3>
         <div class="bars">${D.map((x) => `<div style="height:${x.crm / Math.max(1, ...D.map((y) => y.crm)) * 100}%" data-t="${x.d.slice(8)}.${x.d.slice(5, 7)}: ${x.crm} заявок${x.spend ? ', ' + usd(x.spend) : ''}"></div>`).join('')}</div>
