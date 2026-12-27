@@ -29,6 +29,7 @@ const COLUMNS = [
   ['Сторінка', (l) => l.page],
   ['Повторів', (l) => l.repeats || ''],
   ['Угода', (l) => l.deal && Object.keys(l.deal).length ? JSON.stringify(l.deal) : ''],
+  ['На місяць', (l) => ((l.deal || {}).delivery || l.wantMonth || '').slice(0, 7)],
 ];
 const STATUS = { new: 'Нова', contacted: "Зв'язались", thinking: 'Думає', agreed: 'Домовились', sold: 'Продано', lost: 'Відмова', junk: 'Нецільова' };
 

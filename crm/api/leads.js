@@ -4,7 +4,7 @@
 //   PATCH   update one lead's working fields, or add a comment
 //   DELETE  remove a lead (duplicates, tests)
 import {
-  readAllLeads, rebuildIndex, mirrorToSheet, readLead, saveLead, deleteLead, clean, cleanText, isAuthorized,
+  readAllLeads, rebuildIndex, mirrorToSheet, readLead, saveLead, deleteLead, clean, cleanText, cleanMonth, isAuthorized,
   parseBody, blankLead, phoneKey, STATUSES,
 } from './_lib.js';
 
@@ -46,6 +46,7 @@ export default async function handler(req, res) {
       email: clean(body.email, 120),
       model: clean(body.model, 60),
       city: clean(body.city, 120),
+      wantMonth: cleanMonth(body.wantMonth),
     };
     const text = cleanText(body.comment, 4000);
     if (text) lead.comments.push({ at: now, author, text });
@@ -80,6 +81,7 @@ export default async function handler(req, res) {
     ['amount', 20], ['nextContact', 10], ['nextAction', 200], ['lostReason', 60]]) {
     if (body[field] !== undefined) lead[field] = clean(body[field], limit);
   }
+  if (body.wantMonth !== undefined) lead.wantMonth = cleanMonth(body.wantMonth);
   if (body.deal && typeof body.deal === 'object') {
     for (const [k, limit] of Object.entries(DEAL_FIELDS)) {
       if (body.deal[k] !== undefined) lead.deal[k] = clean(body.deal[k], limit);

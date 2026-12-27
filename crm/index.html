@@ -42,6 +42,9 @@ main{max-width:1400px;margin:0 auto;padding:14px 16px 60px}
 .pill{font-size:12px;border-radius:999px;padding:3px 9px;align-self:start;white-space:nowrap}
 .s-new{background:#fdecd8;color:#8a4a10}.s-contacted{background:#e3eefc;color:#1f4f8f}.s-thinking{background:#f3e8fb;color:#6b3a8f}
 .s-agreed{background:#fff6c9;color:#7a6200}.s-sold{background:#dff2e6;color:var(--ok)}.s-lost{background:#f1efeb;color:#6b655c}.s-junk{background:#f1efeb;color:#9a948b}
+.badge.mon{background:#e2f0ee;color:#1f5f57}
+.tabs.months .tab{font-size:13px;padding:3px 10px}
+.mrow{cursor:pointer}.mrow:hover td,.mrow.on td{background:#f8f6f2}
 .empty{color:var(--ink2);text-align:center;padding:40px 0}
 .stats{display:flex;gap:16px;flex-wrap:wrap;color:var(--ink2);font-size:13px;margin-bottom:10px}
 .stats b{color:var(--ink)}
@@ -110,7 +113,7 @@ dt{color:var(--ink2)}dd{margin:0;word-break:break-word}
 .login{max-width:340px;margin:16vh auto;padding:0 16px;text-align:center}
 .login input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0 0;font-size:16px}
 .err{color:var(--bad);font-size:14px;min-height:20px}
-@media (max-width:640px){.f2{grid-template-columns:1fr}.hide-m{display:none}}
+@media (max-width:640px){.f2{grid-template-columns:1fr}#views button{padding:7px 8px;font-size:13px}.hide-m{display:none}}
 </style>
 </head>
 <body>
@@ -131,6 +134,7 @@ dt{color:var(--ink2)}dd{margin:0;word-break:break-word}
       <h1>Заявки CZ <small>Hot Tub Elite</small></h1>
       <div class="seg" id="views">
         <button data-v="list" class="on">Список</button>
+        <button data-v="months">Місяці</button>
         <button data-v="dash">Дашборд</button>
         <button data-v="board">Дошка</button>
         <button data-v="stats">Аналітика</button>
@@ -143,6 +147,7 @@ dt{color:var(--ink2)}dd{margin:0;word-break:break-word}
       </div>
     </div>
     <div class="tabs" id="tabs"></div>
+    <div class="tabs months" id="mtabs"></div>
   </header>
   <main>
     <div id="listView">
@@ -151,6 +156,7 @@ dt{color:var(--ink2)}dd{margin:0;word-break:break-word}
       <div class="list" id="list"></div>
     </div>
     <div id="boardView" hidden><div class="board" id="board"></div></div>
+    <div id="monthsView" hidden></div>
     <div id="statsView" hidden></div>
     <div id="dashView" hidden></div>
   </main>
@@ -175,6 +181,7 @@ dt{color:var(--ink2)}dd{margin:0;word-break:break-word}
       <label class="f">Звідки<select name="source"></select></label>
       <label class="f">Модель<select name="model"></select></label>
     </div>
+    <label class="f">На який місяць хоче<select name="wantMonth"></select></label>
     <label class="f">Коментар<textarea name="comment" rows="3"></textarea></label>
     <p class="err" id="addErr"></p>
     <div style="display:flex;gap:8px;justify-content:flex-end">
@@ -209,6 +216,7 @@ let key = localStorage.getItem('hte_crm_key') || '';
 let me = localStorage.getItem('hte_crm_user') || '';
 let leads = [];
 let filter = 'active';
+let monthFilter = ''; // '' = any, 'none' = not set, or YYYY-MM
 let view = 'list';
 let ads = null;
 let current = null;
@@ -230,6 +238,11 @@ const kc = (n) => n.toLocaleString('uk-UA') + ' Kč';
 const fxRate = () => (ads && ads.fx && ads.fx.usdPerCzk) || 0;
 const toUsd = (czk) => czk * fxRate();
 const money = (czk) => (fxRate() ? `${usd(toUsd(czk))} <small class="meta">${kc(czk)}</small>` : kc(czk));
+const MONTHS = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
+const monthName = (m) => (m === 'none' ? 'Без місяця' : MONTHS[Number(m.slice(5)) - 1] + ' ' + m.slice(0, 4));
+// Month the deal is for: the delivery date once it is set, otherwise the month the client named.
+const monthOf = (l) => (l.deal?.delivery || l.wantMonth || '').slice(0, 7) || 'none';
+const nextMonths = (n) => { const [y, m] = today().split('-').map(Number); return Array.from({ length: n }, (_, i) => new Date(Date.UTC(y, m - 1 + i, 1)).toISOString().slice(0, 7)); };
 const isOpen = (l) => !CLOSED.includes(l.status);
 const isDue = (l) => isOpen(l) && l.nextContact && l.nextContact <= today();
 const noTask = (l) => isOpen(l) && !l.nextContact;
@@ -273,7 +286,8 @@ async function load() {
 }
 
 /* ---------- filters / tabs ---------- */
-function matches(l) {
+function matches(l, anyMonth) {
+  if (!anyMonth && monthFilter && monthOf(l) !== monthFilter) return false;
   if (filter === 'active' && !isOpen(l)) return false;
   if (filter === 'due' && !isDue(l)) return false;
   if (filter === 'notask' && !noTask(l)) return false;
@@ -295,15 +309,24 @@ function render() {
   $('tabs').innerHTML = tabs.map(([k, v, n, alert]) =>
     `<button class="tab${filter === k ? ' on' : ''}${alert && n ? ' alert' : ''}" data-f="${k}">${v}<b>${n}</b></button>`).join('');
   $('tabs').hidden = view !== 'list';
+  const perMonth = {};
+  const inTab = leads.filter((l) => matches(l, true));
+  for (const l of inTab) perMonth[monthOf(l)] = (perMonth[monthOf(l)] || 0) + 1;
+  if (monthFilter) perMonth[monthFilter] ||= 0;
+  $('mtabs').innerHTML = [['', 'Усі місяці', inTab.length], ...Object.keys(perMonth).sort().map((m) => [m, monthName(m), perMonth[m]])]
+    .map(([m, t, n]) => `<button class="tab${monthFilter === m ? ' on' : ''}" data-m="${m}">${t}<b>${n}</b></button>`).join('');
+  $('mtabs').hidden = view !== 'list';
   const fresh = count((l) => l.status === 'new');
   document.title = (fresh ? `(${fresh}) ` : '') + 'CRM · Hot Tub Elite CZ';
 
   $('listView').hidden = view !== 'list';
   $('boardView').hidden = view !== 'board';
+  $('monthsView').hidden = view !== 'months';
   $('statsView').hidden = view !== 'stats';
   $('dashView').hidden = view !== 'dash';
   if (view === 'list') renderList();
   if (view === 'board') renderBoard();
+  if (view === 'months') renderMonths();
   if (view === 'stats') renderStats();
   if (view === 'dash') renderDash();
 }
@@ -314,9 +337,10 @@ function card(l, compact) {
     ? `<div class="task${isDue(l) ? ' late' : ''}">${l.nextContact < today() ? '⚠ ' : ''}${esc(l.nextAction || "Зв'язатися")} · ${esc(l.nextContact.slice(8, 10) + '.' + l.nextContact.slice(5, 7))}</div>` : '';
   const badges = (l.source && l.source !== 'landing' ? `<span class="badge">${esc(SOURCES[l.source] || l.source)}</span>` : '') +
     (l.repeats ? `<span class="badge rep">×${l.repeats + 1}</span>` : '');
+  const month = monthOf(l) !== 'none' ? `<span class="badge mon">${monthName(monthOf(l))}</span>` : '';
   const amount = l.amount ? ` · ${money(num(l.amount))}` : '';
   return `<div class="lead" data-id="${esc(l.id)}"${compact ? ' draggable="true"' : ''}>
-    <div><div class="nm">${esc(l.name)}${badges}</div>
+    <div><div class="nm">${esc(l.name)}${month}${badges}</div>
     <div class="meta">${compact ? '' : esc(l.phone) + ' · '}${esc(fmt(l.createdAt))}${compact ? '' : ' · ' + esc(modelOf(l) || '—')}${l.city ? ' · ' + esc(l.city) : ''}${amount}</div>
     ${task}
     ${!compact && last ? `<div class="meta">💬 ${esc(last.text.split('\n')[0].slice(0, 110))}</div>` : ''}</div>
@@ -332,13 +356,59 @@ function renderList() {
     (real ? ` · Конверсія: <b>${(sold.length / real * 100).toFixed(1)}%</b>` : '') +
     ` · Продано на: <b>${money(sold.reduce((s, l) => s + num(l.amount), 0))}</b>` +
     (pipeline ? ` · У воронці: <b>${money(pipeline)}</b>` : '');
-  let rows = leads.filter(matches);
+  let rows = leads.filter((l) => matches(l));
   // New leads first, then by task date: the list doubles as the day's to-do list.
   if (filter === 'due' || filter === 'active') {
     rows = rows.sort((a, b) => (a.status === 'new' ? 0 : 1) - (b.status === 'new' ? 0 : 1)
       || (a.nextContact || '9999').localeCompare(b.nextContact || '9999') || b.createdAt.localeCompare(a.createdAt));
   }
   $('list').innerHTML = rows.length ? rows.map((l) => card(l)).join('') : '<p class="empty">Тут порожньо</p>';
+}
+
+/* ---------- months ---------- */
+let monthsRange = 'all', openMonth = '';
+// Which month each live or sold lead is for. The range is about when the lead came in.
+function renderMonths() {
+  const since = monthsRange === 'all' ? '' : dayOf(new Date(Date.now() - (Number(monthsRange) - 1) * 864e5).toISOString());
+  const set = leads.filter((l) => !['lost', 'junk'].includes(l.status) && dayOf(l.createdAt) >= since);
+  const has = new Set(set.map(monthOf));
+  const months = [...new Set([...nextMonths(4), ...has])].filter((m) => m !== 'none').sort();
+  if (has.has('none')) months.push('none');
+  const sum = (list) => list.reduce((s, l) => s + num(l.amount), 0);
+  const cells = (list) => {
+    const by = (s) => list.filter((l) => l.status === s);
+    const open = list.filter(isOpen), noSum = by('sold').filter((l) => !num(l.amount)).length;
+    return `<td class="n">${list.length || ''}</td><td class="n">${by('sold').length || ''}</td>
+      <td class="n">${sum(by('sold')) ? money(sum(by('sold'))) : ''}${noSum ? `<br><small class="meta">без суми: ${noSum}</small>` : ''}</td>
+      <td class="n">${by('agreed').length || ''}</td><td class="n">${by('thinking').length || ''}</td>
+      <td class="n">${by('new').length + by('contacted').length || ''}</td><td class="n">${sum(open) ? money(sum(open)) : ''}</td>`;
+  };
+  const came = [...new Set(set.map((l) => dayOf(l.createdAt).slice(0, 7)))].sort().reverse();
+  const shown = openMonth ? set.filter((l) => monthOf(l) === openMonth) : [];
+  const order = ['sold', 'agreed', 'thinking', 'contacted', 'new'];
+  shown.sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || b.createdAt.localeCompare(a.createdAt));
+
+  $('monthsView').innerHTML = `
+    <div style="margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="meta">Заявки, що зайшли за</span>
+      <div class="seg" id="mrange">${[['7', '7 днів'], ['30', '30 днів'], ['all', 'Весь час']]
+      .map(([v, t]) => `<button data-r="${v}" class="${monthsRange === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+    <div class="panel" style="margin-bottom:12px"><h3>На який місяць продажі й заявки</h3><table>
+      <tr><th>Місяць</th><th class="n">Усього</th><th class="n">Продано</th><th class="n">Сума продажів</th><th class="n">Домовились</th><th class="n">Думають</th><th class="n">Нові й у контакті</th><th class="n">Сума в роботі</th></tr>
+      ${months.map((m) => `<tr class="mrow${openMonth === m ? ' on' : ''}" data-m="${m}"><td><b>${monthName(m)}</b></td>${cells(set.filter((l) => monthOf(l) === m))}</tr>`).join('')}
+      <tr><td><b>Разом</b></td>${cells(set)}</tr>
+    </table>
+    <p class="note">Місяць береться з дати доставки, а якщо її немає, то з поля «На який місяць» у заявці. Відмови й нецільові не рахуються. Натисніть на рядок, щоб побачити людей.</p></div>
+    ${openMonth ? `<div class="panel" style="margin-bottom:12px"><h3>${monthName(openMonth)}: ${shown.length}</h3><div class="list">${shown.map((l) => card(l)).join('') || '<p class="meta">Поки нікого</p>'}</div></div>` : ''}
+    <div class="panel"><h3>Коли зайшла заявка і на який місяць</h3><table>
+      <tr><th>Зайшли</th>${months.map((m) => `<th class="n">${monthName(m)}</th>`).join('')}</tr>
+      ${came.map((c) => `<tr><td>${monthName(c)}</td>${months.map((m) => {
+        const list = set.filter((l) => dayOf(l.createdAt).startsWith(c) && monthOf(l) === m);
+        const sold = list.filter((l) => l.status === 'sold').length;
+        return `<td class="n">${list.length || ''}${sold ? `<br><small class="meta">продано ${sold}</small>` : ''}</td>`;
+      }).join('')}</tr>`).join('') || '<tr><td class="meta">Немає даних</td></tr>'}
+    </table></div>`;
+  $('mrange').onclick = (e) => { const b = e.target.closest('[data-r]'); if (b) { monthsRange = b.dataset.r; renderMonths(); } };
+  $('monthsView').querySelectorAll('.mrow').forEach((r) => { r.onclick = () => { openMonth = openMonth === r.dataset.m ? '' : r.dataset.m; renderMonths(); }; });
 }
 
 /* ---------- board ---------- */
@@ -564,6 +634,7 @@ function renderStats() {
 
 /* ---------- events ---------- */
 $('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; render(); } });
+$('mtabs').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) { monthFilter = b.dataset.m; render(); } });
 $('views').addEventListener('click', (e) => {
   const b = e.target.closest('[data-v]'); if (!b) return;
   view = b.dataset.v;
@@ -606,6 +677,11 @@ function openLead(id) {
     <div class="sec"><h4>Статус</h4>
       <div class="chips" id="st">${Object.entries(STATUS).map(([k, v]) => `<button data-s="${k}" class="${l.status === k ? 'on' : ''}">${v}</button>`).join('')}</div>
       ${l.status === 'lost' ? `<label class="f">Причина відмови<select data-f="lostReason">${opt(LOST, l.lostReason, 'Оберіть причину')}</select></label>` : ''}
+    </div>
+
+    <div class="sec"><h4>На який місяць</h4>
+      ${d.delivery ? `<div class="meta">${monthName(monthOf(l))}, за датою доставки ${esc(d.delivery.slice(8, 10) + '.' + d.delivery.slice(5, 7))}. Змінити можна нижче, у блоці «Угода».</div>`
+    : `<div class="chips small" id="wantM">${[...new Set([...nextMonths(12), ...(l.wantMonth ? [l.wantMonth] : [])])].sort().map((x) => `<button data-m="${x}" class="${l.wantMonth === x ? 'on' : ''}">${monthName(x)}</button>`).join('')}<button data-m="">Не знаємо</button></div>`}
     </div>
 
     <div class="sec"><h4>Наступний крок</h4>
@@ -666,7 +742,8 @@ function openLead(id) {
   $('closeBtn').onclick = closeLead;
   $('st').onclick = (e) => { const b = e.target.closest('[data-s]'); if (b) save({ status: b.dataset.s }, true); };
   $('drawer').querySelectorAll('[data-f]').forEach((el) => el.addEventListener('change', () => save({ [el.dataset.f]: el.value }, el.dataset.f === 'lostReason')));
-  $('drawer').querySelectorAll('[data-deal]').forEach((el) => el.addEventListener('change', () => { save({ deal: { [el.dataset.deal]: el.value } }); priceHint(); }));
+  $('drawer').querySelectorAll('[data-deal]').forEach((el) => el.addEventListener('change', () => { save({ deal: { [el.dataset.deal]: el.value } }, el.dataset.deal === 'delivery'); priceHint(); }));
+  if ($('wantM')) $('wantM').onclick = (e) => { const b = e.target.closest('[data-m]'); if (b) save({ wantMonth: b.dataset.m }, true); };
   $('quick').onclick = (e) => {
     const b = e.target.closest('[data-d]'); if (!b) return;
     const date = b.dataset.d === '' ? '' : dayOf(new Date(Date.now() + Number(b.dataset.d) * 864e5).toISOString());
@@ -720,11 +797,12 @@ async function save(patch, rerender) {
 const addForm = $('addForm');
 addForm.elements.source.innerHTML = Object.entries(SOURCES).filter(([k]) => k !== 'landing').map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
 addForm.elements.model.innerHTML = opt(MODELS, '');
+addForm.elements.wantMonth.innerHTML = '<option value="">Не знаємо</option>' + nextMonths(12).map((m) => `<option value="${m}">${monthName(m)}</option>`).join('');
 $('addBtn').onclick = () => { addForm.reset(); $('addErr').textContent = ''; $('addModal').hidden = false; addForm.elements.name.focus(); };
 $('addCancel').onclick = () => { $('addModal').hidden = true; };
 addForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const body = Object.fromEntries(['name', 'phone', 'email', 'city', 'source', 'model', 'comment'].map((k) => [k, addForm.elements[k].value.trim()]));
+  const body = Object.fromEntries(['name', 'phone', 'email', 'city', 'source', 'model', 'wantMonth', 'comment'].map((k) => [k, addForm.elements[k].value.trim()]));
   try {
     const { lead } = await api('POST', body);
     leads.unshift(lead); $('addModal').hidden = true; render(); openLead(lead.id);
@@ -739,9 +817,9 @@ addForm.addEventListener('submit', async (e) => {
 /* ---------- CSV ---------- */
 $('csvBtn').addEventListener('click', () => {
   const cols = [['createdAt', 'Дата'], ['name', "Ім'я"], ['phone', 'Телефон'], ['email', 'E-mail'], ['city', 'Місто'], ['model', 'Модель'],
-    ['status', 'Статус'], ['lostReason', 'Причина відмови'], ['amount', 'Сума'], ['nextAction', 'Наступний крок'], ['nextContact', 'Коли'],
+    ['status', 'Статус'], ['lostReason', 'Причина відмови'], ['amount', 'Сума'], ['month', 'На місяць'], ['nextAction', 'Наступний крок'], ['nextContact', 'Коли'],
     ['source', 'Джерело'], ['channel', 'Канал'], ['referrer', 'Перейшов з'], ['landing', 'Перша сторінка'], ['utm_campaign', 'Кампанія'], ['utm_content', 'Креатив'], ['comments', 'Коментарі']];
-  const val = (l, c) => c === 'channel' ? channelOf(l) : c === 'status' ? STATUS[l.status] : c === 'model' ? modelOf(l) : c === 'source' ? (SOURCES[l.source] || 'Сайт')
+  const val = (l, c) => c === 'channel' ? channelOf(l) : c === 'month' ? (monthOf(l) === 'none' ? '' : monthOf(l)) : c === 'status' ? STATUS[l.status] : c === 'model' ? modelOf(l) : c === 'source' ? (SOURCES[l.source] || 'Сайт')
     : c.startsWith('utm_') ? (l.utm || {})[c] : c === 'comments' ? commentsOf(l).map((x) => `${x.author}: ${x.text}`).join(' | ')
     : c === 'createdAt' ? fmt(l.createdAt) : l[c];
   const cell = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';

@@ -127,6 +127,9 @@ export function channelOf({ referrer = '', utm = {}, fbclid = '', gclid = '', gb
   return 'Інше: ' + host;
 }
 
+// "2027-03" or empty.
+export const cleanMonth = (value) => (/^20\d{2}-(0[1-9]|1[0-2])$/.test(value) ? value : '');
+
 // Last 9 digits: Czech numbers are 9 digits, with or without +420.
 export function phoneKey(phone) {
   return String(phone || '').replace(/\D/g, '').slice(-9);
@@ -162,6 +165,7 @@ export function blankLead(now) {
     status: 'new',
     amount: '',
     nextContact: '', nextAction: '',
+    wantMonth: '', // YYYY-MM the client wants the tub; deal.delivery wins once a date is set
     lostReason: '',
     deal: {},
     comments: [],
