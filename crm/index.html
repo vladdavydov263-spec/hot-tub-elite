@@ -201,7 +201,7 @@ const MODELS = ['Hydro + Air 205 cm', 'Hydro + Air 225 cm', 'Hydro 205 cm', 'Hyd
 // Channel saved by /api/lead since 19.12; older leads get a best guess from what they stored.
 const channelOf = (l) => l.channel
   || (l.source && l.source !== 'landing' ? SOURCES[l.source] || l.source
-  : l.fbclid || /^(cz|sk)_/i.test(l.utm?.utm_source || '') ? 'Meta реклама'
+  : l.fbclid || /^(cz|sk|pl)_/i.test(l.utm?.utm_source || '') ? 'Meta реклама'
   : l.gclid || l.gbraid || l.wbraid ? 'Google Ads'
   : 'Невідомо (до 19.12 джерело не зберігали)');
 const SOURCES = { landing: 'Сайт', manual: 'Вручну', phone: 'Дзвінок', whatsapp: 'WhatsApp', instagram: 'Instagram / FB', referral: 'Рекомендація', other: 'Інше' };
@@ -229,9 +229,10 @@ const dayOf = (iso) => new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Eu
 const today = () => dayOf(new Date().toISOString());
 const telHref = (p) => 'tel:' + p.replace(/[^\d+]/g, '');
 const isSk = (l) => l.market === 'SK' || /^SK · /.test(l.model || '');
-const waHref = (p, sk) => { let d = p.replace(/\D/g, '').replace(/^00/, ''); if (sk && d.length === 10 && d[0] === '0') d = d.slice(1); if (d.length === 9) d = (sk ? '421' : '420') + d; return 'https://wa.me/' + d; };
-// Slovak leads are marked "SK ·" in lists.
-const modelOf = (l) => (isSk(l) ? 'SK · ' : '') + (l.model || '').replace(/^(CZ|SK) · /, '');
+const isPl = (l) => l.market === 'PL';
+const waHref = (p, sk, pl) => { let d = p.replace(/\D/g, '').replace(/^00/, ''); if (sk && d.length === 10 && d[0] === '0') d = d.slice(1); if (d.length === 9) d = (sk ? '421' : pl ? '48' : '420') + d; return 'https://wa.me/' + d; };
+// Slovak and Polish leads are marked "SK ·" / "PL ·" in lists.
+const modelOf = (l) => (isSk(l) ? 'SK · ' : isPl(l) ? 'PL · ' : '') + (l.model || '').replace(/^(CZ|SK|PL) · /, '');
 const num = (v) => parseFloat(String(v || '').replace(/\s/g, '').replace(',', '.')) || 0;
 const kc = (n) => n.toLocaleString('uk-UA') + ' Kč';
 // Everything money-related is shown in USD (like the ad spend); Kč stays small next to it.
@@ -623,7 +624,7 @@ function renderStats() {
     </div>
     <div class="grid2">
       ${table('Канал (звідки прийшли)', group((l) => channelOf(l)))}
-      ${table('Перша сторінка візиту', group((l) => l.landing ? l.landing.split('?')[0].replace(/^\/cz\//, '/') || '/' : ''))}
+      ${table('Перша сторінка візиту', group((l) => l.landing ? l.landing.split('?')[0].replace(/^\/(index\.html)?$/, '/ (PL)').replace(/^\/cz\//, '/') || '/' : ''))}
       ${table('Кампанія (utm_campaign)', group((l) => l.utm?.utm_campaign || (l.source && l.source !== 'landing' ? SOURCES[l.source] : '')))}
       ${table('Плейсмент / креатив (utm_content)', group((l) => l.utm?.utm_content))}
       ${table('Модель', group((l) => modelOf(l)))}
@@ -669,7 +670,7 @@ function openLead(id) {
     </div>
     <div class="row">
       <a href="${telHref(l.phone)}">📞 ${esc(l.phone)}</a>
-      <a href="${waHref(l.phone, isSk(l))}" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="${waHref(l.phone, isSk(l), isPl(l))}" target="_blank" rel="noopener">WhatsApp</a>
       ${l.email ? `<a href="mailto:${esc(l.email)}">✉️ E-mail</a>` : ''}
     </div>
     <div class="saved" id="saved"></div>
@@ -769,7 +770,7 @@ function priceHint() {
   const size = $('drawer').querySelector('[data-deal=size]')?.value;
   const eur = current && isSk(current) ? PRICE_SK[kit + '|' + size] : 0;
   const rate = ads && ads.fx && ads.fx.usdPerCzk ? ads.fx.usdPerEur / ads.fx.usdPerCzk : 0;
-  const p = current && isSk(current) ? (eur && rate ? String(Math.round(eur * rate)) : '') : PRICE[kit + '|' + size];
+  const p = current && isSk(current) ? (eur && rate ? String(Math.round(eur * rate)) : '') : current && isPl(current) ? '' : PRICE[kit + '|' + size];
   const amount = $('drawer').querySelector('[data-f=amount]');
   $('priceHint').innerHTML = p ? `Прайс ${esc(kit)} ${esc(size)} см: ${eur ? eur + ' € = ' : ''}${money(num(p))} без доставки (+300 €${ads && ads.fx ? ' ≈ ' + usd(300 * ads.fx.usdPerEur) : ''}). ${amount.value ? '' : '<button class="btn" id="usePrice" style="padding:2px 8px;font-size:12px">Підставити</button>'}` : '';
   const use = $('usePrice'); if (use) use.onclick = () => { amount.value = p; save({ amount: p }); priceHint(); };

@@ -23,7 +23,7 @@ function cors(req, res) {
 async function forwardToTelegram(body, saved, incoming, channel) {
   const sent = await sendTelegram({
     ...incoming,
-    model: (clean(body.market, 10) || 'CZ') + ' · ' + incoming.model,
+    model: [clean(body.market, 10) || 'CZ', incoming.model].filter(Boolean).join(' · '),
     message: [incoming.city && 'Obec/PSČ: ' + incoming.city, incoming.message].filter(Boolean).join(' | '),
     page: clean(body.page, 300),
     channel,

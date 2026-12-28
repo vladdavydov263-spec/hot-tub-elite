@@ -60,12 +60,18 @@ nav{position:sticky;top:0;z-index:100;background:rgba(248,248,249,.9);backdrop-f
 .nav-inner{display:flex;align-items:center;justify-content:space-between;height:72px;gap:16px}
 .logo{font-family:'Fraunces',Georgia,serif;font-size:1.35rem;font-weight:600;letter-spacing:-.02em;white-space:nowrap;color:inherit;text-decoration:none}
 .logo span{color:var(--amber-deep)}
-.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links{display:flex;gap:2rem;list-style:none;margin:0 auto}
 .nav-links a{color:var(--espresso-soft);text-decoration:none;font-size:.93rem;font-weight:600;position:relative;transition:color .2s}
 .nav-links a::after{content:'';position:absolute;left:0;bottom:-4px;width:0;height:2px;background:var(--amber);transition:width .3s}
 .nav-links a:hover{color:var(--espresso)}
 .nav-links a:hover::after{width:100%}
-.burger{display:none;width:44px;height:44px;border:1.5px solid var(--line);border-radius:12px;background:transparent;cursor:pointer;align-items:center;justify-content:center;flex-direction:column;gap:5px}
+.langs{display:flex;margin-left:auto;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;font-size:.82rem;font-weight:700;flex:none}
+.langs a,.langs span{display:flex;align-items:center;justify-content:center;min-width:38px;height:41px;color:var(--espresso-soft);text-decoration:none}
+.langs a+a,.langs span+a{border-left:1px solid var(--line)}
+.langs span{background:var(--espresso);color:var(--cream)}
+.langs a:hover{background:var(--cream-2);color:var(--espresso)}
+.langs a:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+.burger{display:none;flex:none;width:44px;height:44px;border:1.5px solid var(--line);border-radius:12px;background:transparent;cursor:pointer;align-items:center;justify-content:center;flex-direction:column;gap:5px}
 .burger i{display:block;width:19px;height:2px;background:var(--espresso);border-radius:2px;transition:transform .3s,opacity .2s}
 .burger[aria-expanded="true"] i:nth-child(1){transform:translateY(7px) rotate(45deg)}
 .burger[aria-expanded="true"] i:nth-child(2){opacity:0}
@@ -283,10 +289,18 @@ footer p.desc{color:var(--espresso-soft);font-size:.93rem;max-width:280px}
   .faq-side{position:static}
   .faq-cats{flex-direction:row;flex-wrap:wrap}
 }
-@media(max-width:900px){
+/* the language switcher needs the room, so the menu folds earlier than the rest of the layout */
+@media(max-width:1060px){
   .nav-links{display:none}
   .nav-inner>.btn{display:none}
   .burger{display:flex}
+}
+@media(max-width:360px){
+  .nav-inner{gap:8px;padding-left:12px;padding-right:12px}
+  .nav-inner>a:first-child{font-size:1.15rem}
+  .langs a,.langs span{min-width:31px}
+}
+@media(max-width:900px){
   .hero{padding:52px 0 0}
   .hero-grid{grid-template-columns:1fr;gap:34px}
   .hero p.lead{max-width:none}
@@ -333,6 +347,11 @@ footer p.desc{color:var(--espresso-soft);font-size:.93rem;max-width:280px}
       <li><a href="#faq">FAQ</a></li>
       <li><a href="#kontakt">Kontakt</a></li>
     </ul>
+    <div class="langs" role="group" aria-label="Język">
+      <span aria-current="true" aria-label="Polski">PL</span>
+      <a href="cz/" hreflang="cs" lang="cs" aria-label="Čeština">CZ</a>
+      <a href="sk/" hreflang="sk" lang="sk" aria-label="Slovenčina">SK</a>
+    </div>
     <a href="#kontakt" class="btn btn-primary">Zapytaj o wycenę</a>
     <button class="burger" id="burger" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu">
       <i></i><i></i><i></i>
@@ -852,6 +871,7 @@ footer p.desc{color:var(--espresso-soft);font-size:.93rem;max-width:280px}
 }
 </script>
 
+<script src="cz/src.js"></script>
 <script>
 /* =========================================================================
    CONFIG — fill these in before publishing.
@@ -861,6 +881,8 @@ const CONFIG = {
   // The stable alias, not the per-deployment URL — that one changes on every deploy.
   // Leave empty and the form falls back to opening WhatsApp with the message.
   leadEndpoint: 'https://hte-crm.vercel.app/api/notify',
+  // Mini CRM (crm/ in this repo): saves the lead with its source and posts it to Telegram itself.
+  crmEndpoint: 'https://hte-crm.vercel.app/api/lead',
 
   ga4Id: '',        // e.g. 'G-XXXXXXXXXX' — leave empty to disable
   metaPixelId: '443827546798815',  // Meta Pixel — leave empty to disable
@@ -1038,14 +1060,28 @@ form.addEventListener('submit', async e => {
   setMsg('', '');
 
   try {
-    const res = await fetch(CONFIG.leadEndpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json().catch(() => ({}));
+    // Source of the visit (cz/src.js, shared with the Czech and Slovak pages).
+    const src = window.hteSource ? window.hteSource() : { referrer: '', landing: '', utm: {}, fbclid: '' };
+    const crmPayload = { ...payload, market: 'PL', notify: true,
+      referrer: src.referrer, landing: src.landing, fbclid: src.fbclid, ...src.utm };
+    // Google click ids are part of the first page address.
+    const first = new URLSearchParams(src.landing.split('?')[1] || '');
+    const here = new URLSearchParams(location.search);
+    for (const k of ['gclid', 'gbraid', 'wbraid']) crmPayload[k] = here.get(k) || first.get(k) || '';
 
-    if (res.ok && data.ok) {
+    const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(r => r.json().then(d => (r.ok && d.ok ? d : false), () => false), () => false);
+    // One request to the CRM. The page messages Telegram directly only when the CRM did not
+    // confirm that it did (error, or silent for 10 s).
+    const crm = await Promise.race([post(CONFIG.crmEndpoint, crmPayload),
+      new Promise(r => setTimeout(r, 10000, false))]);
+    let toTelegram = Boolean(crm.telegram);
+    for (let i = 0; i < 3 && !toTelegram; i++) {
+      if (i) await new Promise(r => setTimeout(r, 1200 * i));
+      toTelegram = Boolean(await post(CONFIG.leadEndpoint, { ...payload, model: ['PL', payload.model].filter(Boolean).join(' · ') }));
+    }
+
+    if (crm || toTelegram) {
       form.reset();
       setMsg('Dziękujemy! Odezwiemy się w ciągu 24 godzin.', 'ok');
       track('generate_lead', 'Lead');

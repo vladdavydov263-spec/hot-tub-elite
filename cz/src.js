@@ -1,5 +1,5 @@
 // Where a visitor came from, kept for the browser session so the lead form can send it to the CRM.
-// Loaded on /cz and on every Czech article page: a visitor from Google or Seznam often lands on an
+// Loaded on the Polish home page, /sk, /cz and every Czech article page: a visitor from Google or Seznam often lands on an
 // article and only then goes to the form. Nothing leaves the browser until the form is submitted.
 // A new outside touch (an external referrer, an ad click with UTM/fbclid) replaces the stored one.
 (function () {

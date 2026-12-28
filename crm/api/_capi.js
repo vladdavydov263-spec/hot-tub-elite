@@ -35,6 +35,9 @@ export async function sendLeadEvent(req, body, lead) {
   const token = process.env.FB_CAPI_TOKEN;
   if (!token) return 'skipped_no_token';
 
+  // The consent checkbox on the Polish form covers only answering the inquiry, not sharing with Meta.
+  if (String(body.market || '').trim().toUpperCase() === 'PL') return 'skipped_pl_no_consent';
+
   const nowMs = Date.now();
   const market = String(body.market || '').trim().toUpperCase() === 'SK' ? 'SK' : 'CZ';
   const [first, ...rest] = norm(lead.name).split(/\s+/);
