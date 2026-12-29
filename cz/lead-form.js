@@ -1,10 +1,47 @@
 // Lead form at the bottom of the Czech article pages. Same intake as /cz/: the CRM saves the lead, posts it to
-// Telegram and sends the server Lead to Meta. No pixel is loaded here, so there is no cookie banner on articles.
+// Telegram and sends the server Lead to Meta. The Meta Pixel loads only after cookie consent, shared with /cz/.
 // If you change the payload in cz/index.html, change it here too.
 (function () {
+  var PREVIEW = ['localhost', '127.0.0.1'].includes(location.hostname); // local draft: no real leads, no pixel
+
+  /* Meta Pixel only after consent; same storage key as /cz/, so the visitor is asked once */
+  var KEY = 'hte_cookie_consent', saved = null;
+  function loadPixel() {
+    if (PREVIEW || window.fbq) return;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+    (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    window.fbq('init', '443827546798815');
+    window.fbq('track', 'PageView');
+  }
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  if (saved === 'accepted') loadPixel();
+  else if (saved !== 'rejected') {
+    var banner = document.createElement('div');
+    banner.className = 'cookie';
+    banner.setAttribute('role', 'dialog');
+    banner.setAttribute('aria-label', 'Cookies');
+    banner.innerHTML = 'Používáme cookies pro měření reklamy (Meta Pixel). Spustíme je jen s vaším souhlasem.' +
+      '<div class="btns"><button class="btn btn-main" id="ckAccept" type="button">Souhlasím</button>' +
+      '<button class="btn btn-ghost" id="ckReject" type="button">Odmítnout</button></div>';
+    document.body.appendChild(banner);
+    var choose = function (v) {
+      try { localStorage.setItem(KEY, v); } catch (e) {}
+      banner.remove();
+      if (v === 'accepted') loadPixel();
+    };
+    document.getElementById('ckAccept').addEventListener('click', function () { choose('accepted'); });
+    document.getElementById('ckReject').addEventListener('click', function () { choose('rejected'); });
+  }
+  // WhatsApp clicks: Contact, not Lead, so the Lead optimisation stays clean.
+  document.querySelectorAll('a[href*="wa.me"]').forEach(function (a) {
+    a.addEventListener('click', function () { if (window.fbq) window.fbq('track', 'Contact', { content_name: 'whatsapp' }); });
+  });
+
   var form = document.getElementById('leadForm');
   if (!form) return;
-  var PREVIEW = ['localhost', '127.0.0.1'].includes(location.hostname); // local draft: no real leads
   var CRM = 'https://hte-crm.vercel.app/api/lead';
   var RELAY = 'https://hte-crm.vercel.app/api/notify'; // Telegram fallback
   var btn = document.getElementById('lf-submit');
@@ -68,6 +105,8 @@
     if (!crm && !ok) return say('Odeslání se nepovedlo. Zkuste to prosím za chvíli znovu, nebo nám zavolejte.', 'err');
     form.reset();
     say('Děkujeme! Poptávku jsme přijali a brzy se vám ozveme.', 'ok');
-    location.href = '../dekujeme/' + location.search;
+    // Same event id as the server Lead, so Meta counts them once. Short pause so the request leaves first.
+    if (window.fbq) window.fbq('track', 'Lead', {}, { eventID: lead.event_id });
+    setTimeout(function () { location.href = '../dekujeme/' + location.search; }, 600);
   });
 })();
