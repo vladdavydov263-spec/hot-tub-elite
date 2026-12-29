@@ -61,7 +61,7 @@ nav{position:sticky;top:0;z-index:100;background:rgba(248,248,249,.9);backdrop-f
 .logo{font-family:'Fraunces',Georgia,serif;font-size:1.35rem;font-weight:600;letter-spacing:-.02em;white-space:nowrap;color:inherit;text-decoration:none}
 .logo span{color:var(--amber-deep)}
 .nav-links{display:flex;gap:2rem;list-style:none;margin:0 auto}
-.nav-links a{color:var(--espresso-soft);text-decoration:none;font-size:.93rem;font-weight:600;position:relative;transition:color .2s}
+.nav-links a{white-space:nowrap;color:var(--espresso-soft);text-decoration:none;font-size:.93rem;font-weight:600;position:relative;transition:color .2s}
 .nav-links a::after{content:'';position:absolute;left:0;bottom:-4px;width:0;height:2px;background:var(--amber);transition:width .3s}
 .nav-links a:hover{color:var(--espresso)}
 .nav-links a:hover::after{width:100%}
@@ -138,6 +138,23 @@ section.block{padding:104px 0}
 .specs div{font-size:.8rem;color:var(--espresso-soft);padding:5px 0;border-bottom:1px solid var(--line)}
 .specs b{color:var(--espresso);font-weight:700}
 .card .btn{margin-top:auto}
+
+/* ---- wood-fired tub ---- */
+.balia{display:grid;grid-template-columns:1.05fr 1fr;gap:58px;align-items:center}
+.balia>*{min-width:0}
+.balia-photo{position:relative;aspect-ratio:1/1;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.balia-photo .ph{background:#fff}
+.balia-photo .tag{position:absolute;left:16px;top:16px;z-index:4;background:var(--amber);color:#fff;font-weight:800;font-size:.82rem;padding:.5rem .95rem;border-radius:100px}
+.balia h2{font-size:clamp(1.9rem,3.4vw,2.8rem);margin:12px 0 14px}
+.balia .lead{color:var(--espresso-soft);font-size:1.06rem}
+.balia-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin:22px 0}
+.balia-price b{font-family:'Fraunces',Georgia,serif;font-size:clamp(2.4rem,4.4vw,3.2rem);font-weight:500;line-height:1;color:var(--amber-deep);white-space:nowrap}
+.balia-price s{font-size:1.15rem;color:var(--espresso-soft);white-space:nowrap}
+.balia-price span{flex-basis:100%;font-size:.9rem;color:var(--espresso-soft)}
+.balia h3{font-size:1.2rem;margin-bottom:10px}
+.balia ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:7px 20px;margin-bottom:22px;font-size:.94rem}
+.balia li{padding-left:18px;position:relative}
+.balia li::before{content:'';position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--amber)}
 
 /* ---- slider ---- */
 .slider{position:absolute;inset:0}
@@ -281,6 +298,7 @@ footer p.desc{color:var(--espresso-soft);font-size:.93rem;max-width:280px}
 }
 
 /* ---- responsive ---- */
+@media(max-width:1180px){.nav-links{gap:1.3rem}}
 @media(max-width:1080px){
   .why,.opt{grid-template-columns:1fr;gap:44px}
   .opt-photos{gap:12px}
@@ -310,6 +328,7 @@ footer p.desc{color:var(--espresso-soft);font-size:.93rem;max-width:280px}
   .stat:nth-child(even){border-right:none}
   .stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
   .models,.reviews{grid-template-columns:1fr;gap:20px}
+  .balia{grid-template-columns:1fr;gap:32px}
   .steps{grid-template-columns:1fr 1fr}
   .gallery{grid-template-columns:1fr 1fr;grid-auto-rows:150px}
   .gtile.big{grid-column:span 2;grid-row:span 1}
@@ -325,7 +344,7 @@ footer p.desc{color:var(--espresso-soft);font-size:.93rem;max-width:280px}
   .gallery{grid-template-columns:1fr;grid-auto-rows:210px}
   .gtile.big,.gtile.wide{grid-column:span 1}
   .foot-grid{grid-template-columns:1fr}
-  .specs{grid-template-columns:1fr}
+  .specs,.balia ul{grid-template-columns:1fr}
   .sticky-cta{bottom:16px;right:16px}
   .sticky-cta a{width:50px;height:50px}
 }
@@ -339,7 +358,8 @@ footer p.desc{color:var(--espresso-soft);font-size:.93rem;max-width:280px}
   <div class="container nav-inner">
     <a href="#" class="logo">Hot Tub <span>Elite</span></a>
     <ul class="nav-links">
-      <li><a href="#modele">Modele</a></li>
+      <li><a href="#balia">Balia</a></li>
+      <li><a href="#modele">Jacuzzi</a></li>
       <li><a href="#piec">Piec</a></li>
       <li><a href="#dlaczego">O nas</a></li>
       <li><a href="#galeria">Galeria</a></li>
@@ -359,7 +379,8 @@ footer p.desc{color:var(--espresso-soft);font-size:.93rem;max-width:280px}
   </div>
   <div class="mobile-menu" id="mobileMenu">
     <ul>
-      <li><a href="#modele">Modele</a></li>
+      <li><a href="#balia">Balia</a></li>
+      <li><a href="#modele">Jacuzzi</a></li>
       <li><a href="#piec">Piec</a></li>
       <li><a href="#dlaczego">O nas</a></li>
       <li><a href="#galeria">Galeria</a></li>
@@ -381,7 +402,7 @@ footer p.desc{color:var(--espresso-soft);font-size:.93rem;max-width:280px}
       <h1>Twoja własna<br><em>oaza spokoju</em><br>w ogrodzie.</h1>
       <p class="lead">Kwadratowe wanny SPA z hydromasażem, ozonem i akrylem Lucite, które zmieniają zwykły wieczór w rytuał odprężenia. Projektowane i budowane w Polsce.</p>
       <div class="hero-cta">
-        <a href="#modele" class="btn btn-primary">Zobacz modele →</a>
+        <a href="#balia" class="btn btn-primary">Zobacz modele →</a>
         <a href="#galeria" class="btn btn-ghost">Zobacz realizacje</a>
       </div>
       <p class="hero-note"><span class="dot"></span> Dostawa w całej Polsce · płatność przy odbiorze</p>
@@ -404,6 +425,55 @@ footer p.desc{color:var(--espresso-soft);font-size:.93rem;max-width:280px}
     </div>
   </div>
 </header>
+
+<!-- ============ BALIA NA DREWNO ============ -->
+<section class="block" id="balia">
+  <div class="container balia">
+    <div class="balia-photo reveal">
+      <span class="tag">Promocja</span>
+      <div class="slider" data-slider="balia">
+        <div class="slider-track">
+          <div class="slide ph" data-ph="balia/balia-205-1.jpg"><img src="images/balia/balia-205-1.jpg" alt="Balia ogrodowa Standard 205 cm w drewnianej obudowie z piecem zewnętrznym, schodami i pokrywą" loading="lazy" width="1200" height="1200" onerror="this.remove()"></div>
+          <div class="slide ph" data-ph="balia/balia-205-2.jpg"><img src="images/balia/balia-205-2.jpg" alt="Drewniana balia ogrodowa ze schodami na tarasie zimą" loading="lazy" width="1200" height="900" onerror="this.remove()"></div>
+          <div class="slide ph" data-ph="balia/balia-205-3.jpg"><img src="images/balia/balia-205-3.jpg" alt="Drewniana balia ogrodowa po dostawie do klienta" loading="lazy" width="1200" height="900" onerror="this.remove()"></div>
+          <div class="slide ph" data-ph="balia/balia-205-4.jpg"><img src="images/balia/balia-205-4.jpg" alt="Szary wkład z włókna szklanego z dyszami hydromasażu" loading="lazy" width="1200" height="900" onerror="this.remove()"></div>
+        </div>
+        <button class="sl-btn prev" data-dir="-1" aria-label="Poprzednie zdjęcie">‹</button>
+        <button class="sl-btn next" data-dir="1" aria-label="Następne zdjęcie">›</button>
+        <div class="sl-dots"></div>
+      </div>
+    </div>
+    <div class="reveal" style="transition-delay:.1s">
+      <h2>Balia ogrodowa <span class="accent">Standard 205&nbsp;cm</span></h2>
+      <p class="lead">Okrągła balia w drewnianej obudowie dla 5–6 osób. Wodę ogrzewa piec na drewno, który jest już w cenie.</p>
+      <p class="balia-price"><b>11&nbsp;000&nbsp;zł</b><s aria-label="Cena regularna 12 500 zł">12&nbsp;500&nbsp;zł</s><span>Cena brutto. Dostawa płatna dodatkowo, koszt zależy od adresu. Płatność przy odbiorze.</span></p>
+      <h3>W cenie</h3>
+      <ul>
+        <li>Wkład z włókna szklanego, 4&nbsp;kolory do wyboru</li>
+        <li>Piec zewnętrzny na drewno</li>
+        <li>Komin 2 m</li>
+        <li>Obudowa ze świerku skandynawskiego</li>
+        <li>Hydromasaż, 8 dysz</li>
+        <li>Aeromasaż, 12 dysz</li>
+        <li>Oświetlenie LED</li>
+        <li>Izolacja niecki</li>
+        <li>Pokrywa termiczna</li>
+        <li>Schody</li>
+        <li>Termometr</li>
+        <li>Wyjście na filtr</li>
+      </ul>
+      <div class="specs">
+        <div><b>Średnica:</b> 205 cm</div>
+        <div><b>Wysokość:</b> 100 cm</div>
+        <div><b>Głębokość:</b> 90 cm</div>
+        <div><b>Osoby:</b> 5–6</div>
+        <div><b>Woda:</b> 1300 l</div>
+        <div><b>Waga:</b> 175 kg</div>
+      </div>
+      <a href="#kontakt" class="btn btn-primary js-ask" data-model="Balia Standard 205 cm (11 000 zł)">Zapytaj o balię →</a>
+    </div>
+  </div>
+</section>
 
 <!-- ============ MODELE ============ -->
 <section class="block" id="modele" style="background:var(--cream-2)">
@@ -664,7 +734,7 @@ footer p.desc{color:var(--espresso-soft);font-size:.93rem;max-width:280px}
         </div>
         <div class="faq-item" data-cat="uzytkowanie">
           <button class="faq-q" aria-expanded="false">Ile osób może jednocześnie korzystać z jacuzzi?<span class="ico" aria-hidden="true">+</span></button>
-          <div class="faq-a"><div class="faq-a-inner"><strong>Modele 5R50 i 5A13 mieszczą 5 osób</strong>, model 6R02 do 6 osób.</div></div>
+          <div class="faq-a"><div class="faq-a-inner"><strong>Modele 5R50 i 5A13 mieszczą 5 osób</strong>, model 6R02 do 6 osób. Okrągła balia Standard 205 cm mieści 5–6 osób.</div></div>
         </div>
         <div class="faq-item" data-cat="montaz">
           <button class="faq-q" aria-expanded="false">Jaka jest procedura dostawy?<span class="ico" aria-hidden="true">+</span></button>
@@ -761,7 +831,7 @@ footer p.desc{color:var(--espresso-soft);font-size:.93rem;max-width:280px}
       </div>
       <div class="foot-col">
         <h2>Nawigacja</h2>
-        <a href="#modele">Modele</a><a href="#piec">Piec na drewno</a><a href="#dlaczego">O nas</a><a href="#galeria">Galeria</a><a href="#faq">FAQ</a><a href="#kontakt">Kontakt</a><a href="cz/" hreflang="cs" lang="cs">Koupací sudy (Česko)</a>
+        <a href="#balia">Balia ogrodowa 205 cm</a><a href="#modele">Jacuzzi</a><a href="#piec">Piec na drewno</a><a href="#dlaczego">O nas</a><a href="#galeria">Galeria</a><a href="#faq">FAQ</a><a href="#kontakt">Kontakt</a><a href="cz/" hreflang="cs" lang="cs">Koupací sudy (Česko)</a>
       </div>
       <div class="foot-col">
         <h2>Kontakt</h2>
@@ -829,6 +899,13 @@ footer p.desc{color:var(--espresso-soft);font-size:.93rem;max-width:280px}
         {"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"09:00","closes":"18:00"},
         {"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"10:00","closes":"18:00"}
       ]
+    },
+    {
+      "@type":"Product","name":"Balia ogrodowa Standard 205 cm",
+      "description":"Okrągła balia ogrodowa na drewno dla 5–6 osób, średnica 205 cm, 1300 l, obudowa ze świerku skandynawskiego, piec zewnętrzny, hydromasaż 8 dysz, aeromasaż 12 dysz, LED.",
+      "image":"https://hottubelite.pl/images/balia/balia-205-1.jpg",
+      "brand":{"@type":"Brand","name":"Hot Tub Elite"},
+      "offers":{"@type":"Offer","availability":"https://schema.org/InStock","price":"11000","priceCurrency":"PLN","url":"https://hottubelite.pl/#balia"}
     },
     {
       "@type":"Product","name":"Jacuzzi ogrodowe Model 5R50",
