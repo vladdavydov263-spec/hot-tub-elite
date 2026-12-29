@@ -18,26 +18,26 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap&subset=latin-ext" rel="stylesheet">
 <style>
+/* Draft 29.12.2026: one real garden, evening and day. Brand forest green, lamp amber from the hero photo. */
 :root{
-  --ground:#F2F1EC; --stone:#E6E4DC; --ink:#1C1D1A; --muted:#55574F; --line:#CFCCC1;
-  --forest:#1B4A1F; --forest-2:#235E28; --wa:#25D366; --ok:#2f7a4b; --err:#b3261e;
-  --pad:clamp(20px,5vw,72px); --max:1240px;
+  --dusk:#143A1C; --dusk-2:#1F5229; --mist:#C3D3C2; --day:#fff; --haze:#EBF0E8; --ink:#14241A; --muted:#4F5F51;
+  --line:#CAD6C8; --lamp:#F5B53F; --ground:#fff; --stone:#EBF0E8; --forest:#1B4A1F; --forest-2:#235E28;
+  --wa:#25D366; --ok:#2f7a4b; --err:#b3261e; --pad:clamp(20px,5vw,72px); --max:1320px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-body{margin:0;background:var(--ground);color:var(--ink);font:400 17px/1.55 Archivo,system-ui,sans-serif;font-variation-settings:"wdth" 100;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--day);color:var(--ink);font:400 17px/1.55 Archivo,system-ui,sans-serif;font-variation-settings:"wdth" 100;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%;height:auto}
 a{color:inherit}
+figure,blockquote,dl,dd{margin:0}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
-.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:#fff;padding:10px 14px}
-h1,h2,.disp{font-family:Archivo,sans-serif;font-weight:800;font-variation-settings:"wdth" 82;text-transform:uppercase;letter-spacing:-.01em;line-height:.98;margin:0}
-h1{font-size:clamp(42px,4.7vw,72px)}
-h2{font-size:clamp(32px,4.2vw,60px)}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:#fff;color:var(--ink);padding:10px 14px}
+h1,h2{font-weight:750;font-variation-settings:"wdth" 88;letter-spacing:-.025em;line-height:1.02;margin:0;text-wrap:balance}
+h2{font-size:clamp(34px,4.4vw,64px)}
 h3{font-size:19px;font-weight:700;margin:0 0 6px}
 p{margin:0 0 14px}
-:focus-visible{outline:3px solid var(--forest-2);outline-offset:3px}
-
+:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
 /* buttons: press like a button */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border:0;border-radius:4px;font:700 17px Archivo,sans-serif;font-variation-settings:"wdth" 100;text-decoration:none;cursor:pointer;transition:background .15s,transform .1s}
 .btn:active{transform:translateY(1px)}
@@ -51,109 +51,118 @@ p{margin:0 0 14px}
 .btn-wa:hover{background:#1ebe5a}
 .btn-wa svg{width:22px;height:22px}
 
-/* header */
-.top{position:sticky;top:0;z-index:20;background:var(--ground);border-bottom:1px solid var(--line)}
+.btn-lamp{background:var(--lamp);color:var(--ink)}
+.btn-lamp:hover{background:#FFC862}
+.btn-lamp .arr{transition:transform .2s}.btn-lamp:hover .arr{transform:translateX(4px)}
+.dark .btn-ghost:hover{background:rgba(255,255,255,.1)}
+
+.top{position:sticky;top:0;z-index:20;background:var(--dusk);color:#fff}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
-.logo{font-weight:800;font-variation-settings:"wdth" 82;text-transform:uppercase;font-size:22px;letter-spacing:.01em;text-decoration:none}
-.logo span{color:var(--forest-2)}
+.logo{font-weight:800;font-variation-settings:"wdth" 88;font-size:22px;letter-spacing:-.01em;text-decoration:none}
+.logo span{color:var(--lamp)}
 .top .right{display:flex;align-items:center;gap:22px}
-.top .tel{font-weight:700;text-decoration:none;white-space:nowrap}
-.top .tel:hover{text-decoration:underline}
+.top .tel{font-weight:700;text-decoration:none;white-space:nowrap}.top .tel:hover{text-decoration:underline}
 .top .btn{min-height:42px;padding:0 18px;font-size:15px}
 
-/* hero: split, photo bleeds to the right edge */
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);min-height:min(calc(100svh - 64px),860px)}
-.hero-copy{padding:clamp(36px,6vw,88px) var(--pad);padding-left:max(var(--pad),calc((100vw - var(--max))/2 + var(--pad)));display:flex;flex-direction:column;justify-content:center}
-.hero h1{max-width:100%;overflow-wrap:break-word;font-size:clamp(34px,8.6vw,42px)}
-@media (min-width:600px){.hero h1{font-size:clamp(42px,3.9vw,64px)}}
-.hero .hook{align-self:flex-start;margin:0 0 18px;padding:8px 14px;background:var(--forest-2);color:#fff;font-weight:800;font-size:clamp(17px,1.5vw,20px)}
-.hero .lead{font-size:clamp(18px,1.5vw,20px);max-width:34em;margin:26px 0 22px}
-.price{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin:0 0 26px}
-.price b{font-weight:800;font-variation-settings:"wdth" 82;font-size:clamp(34px,3.4vw,46px);line-height:1}
-.price span{color:var(--muted)}
+/* hero: the evening photo dissolves into the page */
+.dark{background:var(--dusk);color:#fff}
+.hero{position:relative;min-height:min(calc(100svh - 64px),820px);display:flex;align-items:center;overflow:hidden}
+.hero-img{position:absolute;right:0;top:0;bottom:0;width:58%}
+.hero-img img{width:100%;height:100%;object-fit:cover;object-position:50% 68%}
+.hero-img:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--dusk),rgba(20,58,28,.35) 22%,transparent 42%)}
+.hero .wrap{position:relative;z-index:1;width:100%;padding-top:40px;padding-bottom:40px}
+.hero h1 span{display:block}
+.hero .what{font-size:clamp(19px,1.7vw,24px);letter-spacing:0;font-variation-settings:"wdth" 100;font-weight:600;color:var(--lamp);margin-bottom:16px;line-height:1.25}
+.hero .say{font-size:clamp(50px,7.4vw,112px);line-height:.94;letter-spacing:-.04em;font-weight:800}
+.hero .lead{font-size:clamp(17px,1.35vw,20px);max-width:27em;margin:26px 0 24px;color:#E4ECE2}
+.price{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin:0 0 24px}
+.price b{font-weight:750;font-variation-settings:"wdth" 88;font-size:clamp(28px,2.6vw,38px);line-height:1.1}
+.price span{color:var(--mist)}
 .cta-row{display:flex;flex-wrap:wrap;gap:12px}
-.facts{list-style:none;padding:0;margin:34px 0 0;display:flex;flex-wrap:wrap;gap:8px 26px;font-weight:600;font-size:15px}
-.facts li{display:flex;align-items:center;gap:8px}
-.facts li:before{content:"";width:8px;height:8px;background:var(--forest-2)}
-.hero-img{margin:0;position:relative;overflow:hidden;background:var(--stone)}
-.hero-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
 
-section{padding:clamp(64px,9vw,120px) 0}
+/* same garden by day, with what you see on the photo */
+.day{padding:clamp(56px,7vw,104px) 0}
+.day .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,80px);align-items:end}
+.shot{position:relative}
+.shot img{width:100%}
+.pin{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;background:var(--lamp);color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:15px;box-shadow:0 0 0 3px rgba(20,58,28,.55)}
+.day .under{font-size:19px;color:var(--muted);margin:20px 0 28px;max-width:28em}
+.parts{list-style:none;margin:0;padding:0;counter-reset:p}
+.parts li{counter-increment:p;display:grid;grid-template-columns:32px 1fr;gap:0 14px;padding:12px 0;border-top:1px solid var(--line)}
+.parts li:before{content:counter(p);font-weight:800;font-size:19px;line-height:1.5}
+.parts b{display:block;font-size:18px}.parts span{color:var(--muted)}
 
-/* models: comparison table */
-.models .grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px);align-items:start}
-.models .intro{font-size:19px;color:var(--muted);max-width:30em;margin:22px 0 30px}
-.models .pack{margin:0}
-.ctable{width:100%;border-collapse:collapse;font-size:16px}
-.ctable th,.ctable td{padding:13px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-.ctable thead th{font-weight:800;font-variation-settings:"wdth" 82;text-transform:uppercase;font-size:24px;border-bottom:3px solid var(--ink)}
-.ctable td{width:30%}
-.ctable td.y:before{content:"";display:inline-block;width:12px;height:12px;background:var(--forest-2);margin-right:6px}
-.ctable td.n{color:var(--muted)}
-.ctable .p td,.ctable .p th{font-weight:800}
-.ctable .p td{font-size:20px;white-space:nowrap}
-.ctable tfoot td{border:0;padding-top:20px}
-.ctable tfoot .btn{width:100%;padding:0 12px;font-size:15px}
-.models .note{color:var(--muted);font-size:15px;margin-top:18px}
+/* prices */
+.models{background:var(--haze);padding:clamp(48px,6vw,84px) 0}
+.models .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px 40px;margin-bottom:36px}
+.models .head p{color:var(--muted);margin:0;max-width:26em}
+.duo{display:grid;grid-template-columns:1fr 1fr;border-top:3px solid var(--ink)}
+.duo>div{padding:26px 0 4px;display:flex;flex-direction:column}
+.duo>div+div{border-left:1px solid var(--line);padding-left:clamp(20px,4vw,56px)}
+.duo>div:first-child{padding-right:clamp(20px,4vw,56px)}
+.duo h3{font-size:clamp(26px,2.4vw,34px);font-variation-settings:"wdth" 88;font-weight:750;letter-spacing:-.02em;margin-bottom:8px}
+.duo p{color:var(--muted);min-height:3.1em}
+.duo table{width:100%;border-collapse:collapse;margin:8px 0 26px;font-variant-numeric:tabular-nums}
+.duo th,.duo td{text-align:left;padding:11px 0;border-bottom:1px solid var(--line);font-weight:400;white-space:nowrap}
+.duo thead th{font-size:14px;color:var(--muted)}
+.duo tbody th{font-weight:700}.duo td:nth-child(2){font-weight:800;font-size:20px}
+.duo .btn{align-self:flex-start;margin-top:auto}
+.both{margin:34px 0 0;max-width:62em}.both a,.models .note a{text-underline-offset:3px}
 
-/* heat: forest band */
-.heat{background:var(--forest);color:#EEF1EA}
-.heat .grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);align-items:center}
-.heat dl{margin:28px 0}
-.heat dt{font-weight:800;font-size:19px;margin-top:18px}
-.heat dd{margin:4px 0 0;color:#C9D3C4}
-.heat .hint{border-top:1px solid rgba(255,255,255,.25);padding-top:16px;color:#C9D3C4;font-size:15px}
-.heat figure{margin:0}
+/* stove */
+.heat{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.heat .fire img{width:100%;height:100%;max-height:900px;object-fit:cover;object-position:50% 88%}
+.heat .txt{padding:clamp(40px,6vw,96px) max(var(--pad),calc((100vw - var(--max))/2 + var(--pad))) clamp(40px,6vw,96px) clamp(24px,5vw,80px);align-self:center}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:28px clamp(24px,3vw,48px);margin:34px 0 28px;align-items:start}
+.opts p,.heat .hint{color:var(--mist)}.opts p{margin:0}
+.heat .in{background:#fff;margin-bottom:18px}
+.heat .in img{width:100%;height:clamp(200px,22vw,300px);object-fit:cover;object-position:50% 78%}
+.heat .in.ext img{object-position:50% 50%}
 
-/* gallery */
-.gallery{background:var(--stone)}
-.gallery h2{margin-bottom:34px}
-.gal{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:230px;grid-auto-flow:dense;gap:4px}
-.gal figure{margin:0;overflow:hidden}
-.gal img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
-.gal figure:hover img{transform:scale(1.03)}
-.gal .w2{grid-column:span 2}.gal .h2{grid-row:span 2}
+/* places */
+.places{padding:clamp(56px,7vw,104px) 0 0}
+.places h2{max-width:12em}
+.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:var(--edge);padding:34px var(--edge) 22px;--edge:max(var(--pad),calc((100vw - var(--max))/2 + var(--pad)))}
+.strip figure{flex:none;scroll-snap-align:start}
+.strip img{height:clamp(300px,36vw,520px);width:auto;max-width:none}
+.strip figcaption{font-size:15px;color:var(--muted);margin-top:10px;max-width:24em}
+
+/* from the workshop to the garden */
+.way{padding:clamp(48px,6vw,88px) 0 clamp(56px,8vw,120px)}
+.way .wrap{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:28px clamp(16px,2vw,32px)}
+.way h2{grid-column:1/-1;max-width:14em;margin-bottom:12px}
+.way .w1{grid-column:1/5}.way .w2{grid-column:5/13;align-self:end}
+.way .w1 img{width:100%;aspect-ratio:4/5;object-fit:cover}.way .w2 img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:50% 25%}
+.way figcaption{font-size:15px;color:var(--muted);margin-top:10px}
+.steps{grid-column:1/-1;list-style:none;counter-reset:s;padding:0;margin:16px 0 0}
+.steps li{counter-increment:s;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:4px clamp(16px,2vw,32px);padding:16px 0;border-top:1px solid var(--line);align-items:baseline}
+.steps h3{font-size:clamp(20px,1.8vw,25px);margin:0}.steps h3:before{content:counter(s) ". "}
+.steps p{margin:0;max-width:44em}
 
 /* reviews */
-.reviews .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(28px,5vw,80px);margin-top:36px}
-.reviews .src{color:var(--muted);margin-top:14px}
-.big-q{margin:0}
-.big-q blockquote{margin:0;font-size:clamp(22px,2.1vw,30px);line-height:1.35;font-weight:500}
-.big-q figcaption,.small-q figcaption{margin-top:14px;font-weight:700;font-size:15px}
-.stars{color:#C8901E;letter-spacing:3px;font-size:15px;margin-bottom:10px}
-.small-q{margin:0;padding:20px 0;border-top:1px solid var(--line)}
-.small-q:first-child{padding-top:0;border-top:0}
-.small-q blockquote{margin:0}
+.reviews{padding:clamp(64px,9vw,136px) 0}
+.reviews h2{font-size:clamp(42px,7vw,104px);letter-spacing:-.04em;line-height:.96}
+.big-q{margin:30px 0 0;max-width:46em}
+.big-q blockquote{font-size:clamp(19px,1.7vw,24px);line-height:1.45}
+figcaption b{font-weight:700}
+.big-q figcaption{margin-top:14px;color:var(--mist)}
+.more-q{columns:3;column-gap:clamp(24px,4vw,56px);margin-top:clamp(40px,5vw,72px)}
+.more-q figure{break-inside:avoid;margin-bottom:24px;color:#E4ECE2}.more-q figcaption{margin-top:8px;color:var(--mist)}
+.reviews .src{color:var(--mist);font-size:15px;margin:12px 0 0}
 
-/* process: timeline */
-.process{background:var(--stone)}
-.steps{list-style:none;counter-reset:s;padding:0;margin:40px 0 0;display:grid;grid-template-columns:repeat(4,1fr);border-top:3px solid var(--ink)}
-.steps li{counter-increment:s;padding:20px 24px 0 0}
-.steps li:before{content:counter(s);display:block;font-weight:800;font-variation-settings:"wdth" 82;font-size:44px;line-height:1;margin-bottom:12px;color:var(--forest-2)}
-.steps p{color:var(--muted);margin:0}
-.warranty{margin-top:48px;display:grid;grid-template-columns:auto 1fr;gap:6px 28px;align-items:baseline;max-width:900px}
-.warranty b{font-weight:800;font-variation-settings:"wdth" 82;text-transform:uppercase;font-size:28px}
-
-/* faq */
-.faq .grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(28px,5vw,80px)}
-.faq .contact{margin-top:20px;color:var(--muted)}
-.faq .contact a{color:var(--ink);font-weight:700}
-.faq details{border-bottom:1px solid var(--line)}
-.faq details:first-of-type{border-top:1px solid var(--line)}
-.faq summary{cursor:pointer;list-style:none;padding:18px 36px 18px 0;font-weight:700;font-size:18px;position:relative}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary:after{content:"+";position:absolute;right:4px;top:12px;font-size:26px;font-weight:400;transition:transform .2s}
-.faq details[open] summary:after{transform:rotate(45deg)}
-.faq details p{color:var(--muted);padding:0 0 18px;margin:0;max-width:40em}
+/* questions, all open */
+.faq{padding:clamp(56px,7vw,104px) 0}
+.faq .qs{display:grid;grid-template-columns:1fr 1fr;gap:30px clamp(28px,6vw,96px);margin-top:36px}
+.faq .qs p{margin:0;color:var(--muted);max-width:36em}
+.faq .contact{margin:40px 0 0;font-size:19px}.faq .contact a{font-weight:700}
 
 /* order */
-.order{background:var(--forest);color:#EEF1EA}
-.order .grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);align-items:start}
-.order h2{font-size:clamp(40px,5.4vw,80px)}
-.order .lead{color:#C9D3C4;font-size:19px;margin:22px 0}
-.order .call{margin-top:26px;color:#C9D3C4}
-.order .call a{color:#fff;font-weight:700;font-size:20px;text-decoration:none;white-space:nowrap}
-.order .call a:hover{text-decoration:underline}
+.order .grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,80px);align-items:start}
+.order{position:relative;padding:clamp(56px,7vw,104px) 0;background:var(--dusk) url(../cz/img/v2/para.jpg) no-repeat 0 100%/58% auto}
+.order:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,58,28,.12),rgba(20,58,28,.2) 35%,var(--dusk) 58%),linear-gradient(0deg,var(--dusk),transparent 25%,rgba(20,58,28,.5) 65%,var(--dusk))}
+.order .wrap{position:relative;width:100%}
+.order .lead{font-size:19px;margin:22px 0;max-width:26em}
+.order .call a{font-weight:700;font-size:20px;white-space:nowrap}
 form{background:var(--ground);color:var(--ink);padding:clamp(20px,3vw,34px);display:grid;gap:14px}
 label{font-size:14px;font-weight:700;display:grid;gap:6px}
 input,select,textarea{font:16px Archivo,sans-serif;padding:13px 14px;border:1.5px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);width:100%}
@@ -174,49 +183,58 @@ input[aria-invalid=true]{border-color:var(--err)}
 .more .inner{display:grid;gap:14px;margin-top:14px}
 .or{text-align:center;font-size:14px;color:var(--muted);margin:0}
 
-footer{background:var(--ink);color:#B9BAB2;font-size:14px;padding:30px 0}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+form .btn-main:hover{background:var(--dusk-2)}
+form{color:var(--ink)}
+.more summary{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+
+footer{background:var(--dusk);color:var(--mist);font-size:14px;padding:30px 0;border-top:1px solid var(--dusk-2)}
+footer .wrap{display:grid;gap:18px}
 footer .addr{display:grid;gap:4px}
 footer .guides{display:flex;flex-wrap:wrap;gap:6px 20px}
 footer a:hover{color:#fff}
 
 .sticky-cta{display:none}
-.wa-float{position:fixed;right:24px;bottom:24px;z-index:31;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--wa);color:#0b2e17;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .15s}
+.wa-float{position:fixed;right:24px;bottom:24px;z-index:31;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--wa);color:#0b2e17;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .15s,opacity .2s,visibility .2s}
 .wa-float:hover{transform:scale(1.06)}
 .wa-float svg{width:32px;height:32px}
+.at-form .wa-float{opacity:0;visibility:hidden}
 .cookie{position:fixed;left:16px;right:16px;bottom:16px;z-index:50;max-width:560px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:4px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.2);font-size:14px;display:none}
 .cookie.show{display:block}
 .cookie .btns{display:flex;gap:8px;margin-top:10px}
 .cookie .btn{min-height:40px;padding:0 16px;font-size:14px}
 
 @media (max-width:960px){
-  .hero{grid-template-columns:1fr;min-height:0}
-  .hero-img{order:-1;aspect-ratio:4/3.2}
-  .hero-copy{padding:32px var(--pad) 48px}
-  .models .grid,.heat .grid,.reviews .grid,.faq .grid,.order .grid{grid-template-columns:1fr}
-  .models .pack{max-width:420px}
-  .steps{grid-template-columns:1fr 1fr;row-gap:28px}
-  .gal{grid-template-columns:1fr 1fr;grid-auto-rows:170px}
+  .hero{display:block;min-height:0}
+  .hero-img{position:relative;width:auto;height:min(46svh,400px)}
+  .hero-img img{object-position:50% 78%}
+  .hero-img:after{background:linear-gradient(0deg,var(--dusk),transparent 45%)}
+  .hero .wrap{padding-top:0;margin-top:-34px;padding-bottom:44px}
+  .hero .what{margin-bottom:10px}.hero .lead{margin:18px 0}
+  .day .wrap,.heat,.order .grid{grid-template-columns:1fr}
+  .heat .fire img{height:auto;aspect-ratio:4/5}
+  .heat .txt{padding:36px var(--pad) 52px}
+  .way h2{grid-column:1/-1}.way .w1{grid-column:1/6}.way .w2{grid-column:6/13;margin-top:0;align-self:end}
+  .more-q{columns:1}
+  .order{background-size:auto 420px;background-position:50% 0}
+  .order:before{background:linear-gradient(180deg,rgba(20,58,28,.45),var(--dusk) 400px)}
 }
-@media (max-width:560px){
-  body{padding-bottom:78px}
+@media (max-width:640px){
+  body{padding-bottom:0}
   .top .btn{display:none}
   .cta-row .btn{flex:1 1 100%}
-  .ctable{font-size:14px}
-  .ctable thead th{font-size:19px}
-  .ctable th,.ctable td{padding:11px 6px}
-  .ctable .p td{font-size:16px}
-  .ctable tfoot td{display:block;width:100%;padding:8px 0 0}
-  .ctable tfoot tr{display:flex;flex-direction:column}
-  .ctable tfoot th{display:none}
-  .steps{grid-template-columns:1fr}
-  .steps li{display:grid;grid-template-columns:44px 1fr;gap:0 12px;padding:16px 0 0}
-  .steps li:before{grid-row:span 2;font-size:36px}
-  .warranty{grid-template-columns:1fr}
+  .duo{grid-template-columns:1fr}
+  .duo>div,.duo>div:first-child{padding:22px 0 26px}
+  .duo>div+div{border-left:0;border-top:3px solid var(--ink);padding-left:0}
+  .duo p{min-height:0}.duo .btn{align-self:stretch}
+  .steps li,.faq .qs{grid-template-columns:1fr}
+  .way .w1,.way .w2{grid-column:1/-1}
+  .way .w1{margin-right:25%}
   .row2{grid-template-columns:1fr}
-  .sticky-cta{display:flex;position:fixed;left:12px;right:84px;bottom:12px;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .2s,transform .2s,visibility .2s}
-  .past-hero .sticky-cta{opacity:1;visibility:visible;transform:none}
+  .strip img{height:320px}
+  .sticky-cta{display:flex;position:fixed;left:12px;right:80px;bottom:12px;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.25)}
   .wa-float{right:12px;bottom:12px;width:56px;height:56px}
+  .sticky-cta,.wa-float{opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+  .past-hero:not(.at-form) .sticky-cta,.past-hero:not(.at-form) .wa-float{opacity:1;visibility:visible}
 }
 </style>
 <script src="../cz/src.js"></script>
@@ -228,151 +246,125 @@ footer a:hover{color:#fff}
     <a class="logo" href="#">Hot Tub <span>Elite</span></a>
     <div class="right">
       <a class="tel" href="tel:+420721439444">+420&nbsp;721&nbsp;439&nbsp;444</a>
-      <a class="btn btn-main" href="#dopyt">Mám záujem</a>
+      <a class="btn btn-lamp" href="#dopyt">Mám záujem</a>
     </div>
   </div>
 </header>
 
 <main>
-<section class="hero" style="padding:0">
-  <div class="hero-copy">
-    <p class="hook">Najprv kaďa, potom peniaze.</p>
-    <h1>Kúpacia kaďa s&nbsp;hydromasážou</h1>
-    <p class="lead">Do vašej záhrady, priemer 205&nbsp;cm, pre 4 až 6 ľudí. Vodu zohrejete pecou na drevo. Hydromasáž, LED svetlá a termokryt sú v&nbsp;cene.</p>
-    <p class="price"><b>od 2&nbsp;650&nbsp;€</b><span>s DPH, doprava na Slovensko 300&nbsp;€</span></p>
+<section class="hero dark">
+  <figure class="hero-img"><img src="../cz/img/v2/vecer.jpg" alt="Kúpacia kaďa s hydromasážou večer v záhrade, vedľa pec s komínom" width="1249" height="1600" fetchpriority="high"></figure>
+  <div class="wrap">
+    <h1><span class="what">Kúpacia kaďa s hydromasážou</span> <span class="say">Najprv kaďa, <br>potom peniaze.</span></h1>
+    <p class="lead">Privezieme ju z Poľska až k vám. Zaplatíte, keď stojí vo vašej záhrade. Zálohu nechceme.</p>
+    <p class="price"><b>od 2 650 €</b><span>s DPH, doprava na Slovensko 300 €</span></p>
     <div class="cta-row">
-      <a class="btn btn-main" href="#dopyt">Chcem ponuku <span class="arr" aria-hidden="true">→</span></a>
-      <a class="btn btn-ghost" href="#modely">Porovnať modely</a>
+      <a class="btn btn-lamp" href="#dopyt">Chcem ponuku <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost" href="#modely">Ceny a modely</a>
     </div>
-    <ul class="facts">
-      <li>Záruka 2 roky</li>
-      <li>Dodanie za 1 až 3 týždne</li>
-      <li>Platíte až pri prevzatí</li>
-    </ul>
   </div>
-  <figure class="hero-img"><img src="../cz/img/vecer-zahrada.jpg" style="object-position:50% 65%" alt="Kúpacia kaďa večer v záhrade so svetielkami" width="1249" height="1600" fetchpriority="high"></figure>
+</section>
+
+<section class="day">
+  <div class="wrap">
+    <figure class="shot"><img src="../cz/img/v2/den.jpg" alt="Tá istá kúpacia kaďa cez deň: sivé obloženie, zatvorený kryt, schodíky a vonkajšia pec" width="1237" height="1367" loading="lazy">
+      <span class="pin" style="left:14%;top:15%" aria-hidden="true">1</span><span class="pin" style="left:12%;top:69%" aria-hidden="true">2</span><span class="pin" style="left:60%;top:56%" aria-hidden="true">3</span><span class="pin" style="left:46%;top:74%" aria-hidden="true">4</span><span class="pin" style="left:78%;top:85%" aria-hidden="true">5</span>
+    </figure>
+    <div>
+      <h2>Tá istá záhrada, tá istá kaďa. Len cez deň.</h2>
+      <p class="under">Do priemeru 205 cm sa zmestí 4 až 6 ľudí. Všetko, čo je na fotke očíslované, máte v cene.</p>
+      <ol class="parts">
+        <li><div><b>Komín s ochranou</b></div></li>
+        <li><div><b>Pec na drevo</b><span>Tu vonkajšia. Môže byť aj integrovaná.</span></div></li>
+        <li><div><b>Termokryt</b></div></li>
+        <li><div><b>Drevené obloženie</b><span>Vnútri je sklolaminátová vložka.</span></div></li>
+        <li><div><b>Schodíky</b></div></li>
+      </ol>
+    </div>
+  </div>
 </section>
 
 <section class="models" id="modely">
-  <div class="wrap grid">
-    <div>
-      <h2>Hydro, alebo Hydro&nbsp;+&nbsp;Air?</h2>
-      <p class="intro">Obe kade majú sklolaminátovú vložku, pec na drevo, drevené obloženie a nerezové obruče. Líšia sa vzduchovou masážou a zateplením.</p>
-      <figure class="pack"><img src="../cz/img/sud-cut.png" alt="Kúpacia kaďa s vonkajšou pecou, komínom a schodíkmi" width="1000" height="1078" loading="lazy"></figure>
-    </div>
-    <table class="ctable">
-      <thead><tr><th scope="col"><span class="skip">Výbava</span></th><th scope="col">Hydro</th><th scope="col">Hydro + Air</th></tr></thead>
-      <tbody>
-        <tr class="p"><th scope="row">Ø 205 cm</th><td>2&nbsp;650&nbsp;€</td><td>2&nbsp;850&nbsp;€</td></tr>
-        <tr class="p"><th scope="row">Ø 225 cm</th><td>2&nbsp;850&nbsp;€</td><td>3&nbsp;090&nbsp;€</td></tr>
-        <tr><th scope="row">Hydromasáž, 8 trysiek</th><td class="y">áno</td><td class="y">áno</td></tr>
-        <tr><th scope="row">Vzduchová masáž, 12 trysiek</th><td class="n">nie</td><td class="y">áno</td></tr>
-        <tr><th scope="row">LED osvetlenie</th><td class="y">áno</td><td class="y">áno</td></tr>
-        <tr><th scope="row">Termokryt</th><td class="y">áno</td><td class="y">áno</td></tr>
-        <tr><th scope="row">Zateplená kaďa</th><td class="n">nie</td><td class="y">áno</td></tr>
-        <tr><th scope="row">Farba vložky</th><td class="n">bez výberu</td><td>biela, modrá, čierna, sivá</td></tr>
-        <tr><th scope="row">Pec vonkajšia alebo integrovaná</th><td class="y">áno</td><td class="y">áno</td></tr>
-        <tr><th scope="row">Komín s ochranou, schodíky, vypúšťanie</th><td class="y">áno</td><td class="y">áno</td></tr>
-      </tbody>
-      <tfoot><tr><th></th>
-        <td><a class="btn btn-ghost js-ask" data-model="Hydro 205 cm" href="#dopyt">Chcem Hydro</a></td>
-        <td><a class="btn btn-main js-ask" data-model="Hydro + Air 205 cm" href="#dopyt">Chcem Hydro + Air</a></td>
-      </tr></tfoot>
-    </table>
-  </div>
-  <div class="wrap"><p class="note">Ceny sú s DPH a bez dopravy. Doprava na Slovensko stojí 300&nbsp;€ za kaďu. Kaďa Hydro 205&nbsp;cm s dopravou teda vyjde na 2&nbsp;950&nbsp;€.</p></div>
-</section>
-
-<section class="heat">
-  <div class="wrap grid">
-    <div>
-      <h2>Kúri sa drevom</h2>
-      <dl>
-        <dt>Vonkajšia pec</dt><dd>Stojí vedľa kade. Vo vode zostane viac miesta a drevo prikladáte zvonku.</dd>
-        <dt>Integrovaná pec</dt><dd>Je priamo v kadi. V záhrade zaberie menej miesta.</dd>
-      </dl>
-      <p class="hint">Zásuvku 230&nbsp;V potrebujete len na hydromasáž, vzduchové trysky a&nbsp;LED. Vodu ohrieva drevo.</p>
-    </div>
-    <figure><img src="../cz/img/vecer-svetla.jpg" alt="Večerný kúpeľ v kadi pod svetielkami, nad vodou para" width="591" height="628" loading="lazy"></figure>
-  </div>
-</section>
-
-<section class="gallery">
   <div class="wrap">
-    <h2>Kade u zákazníkov</h2>
-    <div class="gal">
-      <figure class="w2 h2"><img src="../cz/img/vecer-rodina.jpg" alt="Rodina večer v osvetlenej kúpacej kadi" loading="lazy"></figure>
-      <figure><img src="../cz/img/vecer-svetla.jpg" alt="Večerný kúpeľ pod svetielkami" loading="lazy"></figure>
-      <figure class="h2"><img src="../cz/img/zapad-slunce.jpg" alt="Kaďa so schodíkmi v záhrade pri západe slnka" loading="lazy"></figure>
-      <figure><img src="../cz/img/zima-terasa.jpg" alt="Kaďa s dreveným obložením na terase v zime" loading="lazy"></figure>
-      <figure><img src="../cz/img/leto-deti.jpg" alt="Deti v kadi v lete" loading="lazy"></figure>
-      <figure class="w2"><img src="../cz/img/dodani-1.jpg" alt="Kaďa s tmavým obložením a schodíkmi po dodaní" loading="lazy"></figure>
-      <figure><img src="../cz/img/terasa-hory.jpg" alt="Kaďa s tmavým obložením na terase s výhľadom na hory" loading="lazy"></figure>
-      <figure class="w2"><img src="../cz/img/shora-zahrada.jpg" style="object-position:50% 68%" alt="Napustená kaďa s odklopeným krytom v záhrade" loading="lazy"></figure>
-      <figure class="w2"><img src="../cz/img/noc-snih.jpg" alt="Nočný kúpeľ s hydromasážou a svetlami pod zasneženými stromami" loading="lazy"></figure>
+    <div class="head"><h2>S dopravou od 2 950 €</h2><p>Dva modely, dva priemery. Ceny sú s DPH.</p></div>
+    <div class="duo">
+      <div><h3>Hydro</h3><p>8 hydromasážnych trysiek. Farba vložky je bez výberu.</p><table><thead><tr><th scope="col">Priemer</th><th scope="col">Kaďa</th><th scope="col">S dopravou</th></tr></thead><tbody><tr><th scope="row">205 cm</th><td>2 650 €</td><td>2 950 €</td></tr><tr><th scope="row">225 cm</th><td>2 850 €</td><td>3 150 €</td></tr></tbody></table><a class="btn btn-ghost js-ask" data-model="Hydro 205 cm" href="#dopyt">Chcem Hydro</a></div>
+      <div><h3>Hydro + Air</h3><p>Navyše 12 vzduchových trysiek, zateplená kaďa a vložka v bielej, modrej, čiernej alebo sivej.</p><table><thead><tr><th scope="col">Priemer</th><th scope="col">Kaďa</th><th scope="col">S dopravou</th></tr></thead><tbody><tr><th scope="row">205 cm</th><td>2 850 €</td><td>3 150 €</td></tr><tr><th scope="row">225 cm</th><td>3 090 €</td><td>3 390 €</td></tr></tbody></table><a class="btn btn-main js-ask" data-model="Hydro + Air 205 cm" href="#dopyt">Chcem Hydro + Air</a></div>
     </div>
+    <p class="both">Oba modely majú LED osvetlenie, termokryt, pec na drevo podľa výberu, komín s ochranou, schodíky a vypúšťanie.</p>
   </div>
 </section>
 
-<section class="reviews">
-  <div class="wrap">
-    <h2>Čo píšu zákazníci</h2>
-    <p class="src">Recenzie z Google od zákazníkov z Poľska, preložené z poľštiny.</p>
-    <div class="grid">
-      <figure class="big-q">
-        <div class="stars" aria-label="5 z 5">★★★★★</div>
-        <blockquote>„Pred nákupom som mal obavy, lebo firma má na internete zatiaľ málo recenzií. Nakoniec som to riskol a dnes môžem povedať, že to bolo veľmi dobré rozhodnutie. Komunikácia bola výborná, objednávka vybavená veľmi rýchlo a kaďa je poctivo urobená a vyzerá skvelo.“</blockquote>
-        <figcaption>Artur, recenzia z Google</figcaption>
-      </figure>
-      <div>
-        <figure class="small-q"><div class="stars" aria-label="5 z 5">★★★★★</div><blockquote>„Firma, ktorej sa dá veriť. Bez komplikácií, v dohodnutom termíne, poctivo urobené. Majú vlastnú dopravu: kaďa bola bezpečne zaistená a dorazila v poriadku aj napriek veľkej vzdialenosti.“</blockquote><figcaption>Marcin K.</figcaption></figure>
-        <figure class="small-q"><div class="stars" aria-label="5 z 5">★★★★★</div><blockquote>„Rýchla realizácia, plná profesionalita pri montáži aj zaškolení. Veľmi dobrá podpora po predaji.“</blockquote><figcaption>Łukasz S.</figcaption></figure>
-        <figure class="small-q"><div class="stars" aria-label="5 z 5">★★★★★</div><blockquote>„Všetko v dohodnutom termíne, dobrá komunikácia. Už týždeň sa z nákupu teším.“</blockquote><figcaption>Marta J.</figcaption></figure>
-      </div>
+<section class="heat dark">
+  <figure class="fire"><img src="../cz/img/v2/kamna.jpg" alt="Vonkajšia pec na drevo s ohňom za sklom, za ňou kúpacia kaďa" width="1066" height="1600" loading="lazy"></figure>
+  <div class="txt">
+    <h2>Vodu ohrieva oheň</h2>
+    <div class="opts">
+      <div><figure class="in ext"><img src="../cz/img/v2/externi.jpg" alt="Vonkajšia pec vedľa kúpacej kade" width="620" height="620" loading="lazy"></figure><h3>Vonkajšia pec</h3><p>Stojí vedľa kade. Drevo prikladáte zvonku a vo vode zostane viac miesta.</p></div>
+      <div><figure class="in"><img src="../cz/img/v2/integrovana.png" alt="Kúpacia kaďa s integrovanou pecou, dvierka sú v boku kade" width="700" height="700" loading="lazy"></figure><h3>Integrovaná pec</h3><p>Je súčasťou kade. V záhrade zaberie menej miesta, vo vode si kúsok vezme.</p></div>
     </div>
+    <p class="hint">Bežnú zásuvku 230 V potrebujete len na trysky a LED.</p>
   </div>
 </section>
 
-<section class="process" id="postup">
+<section class="places">
+  <div class="wrap"><h2>V snehu, v záhrade aj pod stromami</h2></div>
+  <div class="strip" tabindex="0" role="region" aria-label="Fotky kúpacích kadí">
+    <figure><img src="../cz/img/v2/snih.jpg" alt="Kaďa so svetlým obložením na drevenej terase, okolo sneh" width="1400" height="1050" loading="lazy"><figcaption>Drevená terasa, svetlé obloženie, odklopený kryt</figcaption></figure>
+    <figure><img src="../cz/img/v2/zapad.jpg" alt="Čierna kaďa v záhrade pri západe slnka" width="1000" height="1333" loading="lazy"><figcaption>Tmavé obloženie aj schodíky, kryt zatvorený</figcaption></figure>
+    <figure><img src="../cz/img/v2/noc.jpg" alt="Nočný kúpeľ, fialové LED svetlo a bublinky" width="1400" height="1050" loading="lazy"><figcaption>LED osvetlenie a trysky v noci</figcaption></figure>
+    <figure><img src="../cz/img/v2/kopce.jpg" alt="Kaďa vo svahu s výhľadom na kopce" width="1400" height="1050" loading="lazy"><figcaption>Nemorené drevo, sivá vložka</figcaption></figure>
+    <figure><img src="../cz/img/v2/podzim.jpg" alt="Kaďa s hnedým obložením na betónovej ploche" width="1400" height="1050" loading="lazy"><figcaption>Hnedé obloženie na rovnom betóne</figcaption></figure>
+  </div>
+</section>
+
+<section class="way" id="postup">
   <div class="wrap">
-    <h2>Ako to prebieha</h2>
+    <h2>Od leštenia vložky až k vám do záhrady</h2>
+    <figure class="w1"><img src="../cz/img/v2/dilna.jpg" alt="Pracovník leští okraj sklolaminátovej vložky" width="600" height="800" loading="lazy"><figcaption>Leštenie okraja vložky</figcaption></figure>
+    <figure class="w2"><img src="../cz/img/v2/dodani.jpg" alt="Nová kúpacia kaďa v záhrade u zákazníka, v pozadí dodávka" width="1200" height="900" loading="lazy"><figcaption>Kaďa na mieste, záhrada sa ešte len dokončuje</figcaption></figure>
     <ol class="steps">
-      <li><h3>Pošlete dopyt</h3><p>Formulár je dole na stránke. Alebo napíšte na WhatsApp.</p></li>
-      <li><h3>Dohodneme výbavu</h3><p>Ozveme sa a vyberieme veľkosť, farbu vložky, obloženie a pec.</p></li>
-      <li><h3>Privezieme kaďu</h3><p>Dodanie trvá 1 až 3 týždne. Doprava na Slovensko stojí 300&nbsp;€.</p></li>
-      <li><h3>Zaplatíte</h3><p>V hotovosti alebo prevodom, až keď kaďa stojí u vás. Zálohu nechceme.</p></li>
+      <li><h3>Napíšete nám</h3><p>Cez formulár dole alebo na WhatsApp.</p></li>
+      <li><h3>Vyberieme výbavu</h3><p>Ozveme sa a prejdeme s vami veľkosť, farbu vložky, obloženie a pec.</p></li>
+      <li><h3>Kaďu privezieme</h3><p>Dodanie trvá 1 až 3 týždne. Doprava na Slovensko stojí 300 €.</p></li>
+      <li><h3>Až teraz platíte</h3><p>V hotovosti alebo prevodom.</p></li>
+      <li><h3>Dva roky ručíme</h3><p>Záruka platí na celú kaďu. Keď je potrebná oprava na mieste, technik príde do 3 týždňov, hneď ako to dovolí počasie.</p></li>
     </ol>
-    <div class="warranty">
-      <b>Záruka 2 roky</b>
-      <p>Platí na celú kaďu. Keď je potrebná oprava na mieste, technik príde do 3 týždňov, hneď ako to dovolí počasie.</p>
+  </div>
+</section>
+
+<section class="reviews dark">
+  <div class="wrap">
+    <h2>„Nakoniec som to riskol“</h2>
+    <figure class="big-q"><blockquote>„Pred nákupom som mal obavy, lebo firma má na internete zatiaľ málo recenzií. Nakoniec som to riskol a dnes môžem povedať, že to bolo veľmi dobré rozhodnutie. Komunikácia bola výborná, objednávka vybavená veľmi rýchlo a kaďa je poctivo urobená a vyzerá skvelo.“</blockquote><figcaption><b>Artur</b>, 5 z 5 na Google</figcaption></figure>
+    <div class="more-q">
+      <figure><blockquote>„Firma, ktorej sa dá veriť. Bez komplikácií, v dohodnutom termíne, poctivo urobené. Majú vlastnú dopravu: kaďa bola bezpečne zaistená a dorazila v poriadku aj napriek veľkej vzdialenosti.“</blockquote><figcaption><b>Marcin K.</b>, 5 z 5</figcaption></figure>
+      <figure><blockquote>„Rýchla realizácia, plná profesionalita pri montáži aj zaškolení. Veľmi dobrá podpora po predaji.“</blockquote><figcaption><b>Łukasz S.</b>, 5 z 5</figcaption></figure>
+      <figure><blockquote>„Všetko v dohodnutom termíne, dobrá komunikácia. Už týždeň sa z nákupu teším.“</blockquote><figcaption><b>Marta J.</b>, 5 z 5</figcaption></figure>
     </div>
+    <p class="src">Recenzie z Google od zákazníkov z Poľska, preložené z poľštiny.</p>
   </div>
 </section>
 
 <section class="faq" id="otazky">
-  <div class="wrap grid">
-    <div>
-      <h2>Časté otázky</h2>
-      <p class="contact">Nenašli ste odpoveď? Zavolajte nám na <a href="tel:+420721439444">+420&nbsp;721&nbsp;439&nbsp;444</a> alebo napíšte na <a class="js-wa" href="https://wa.me/420721439444?text=Dobr%C3%BD%20de%C5%88%2C%20m%C3%A1m%20z%C3%A1ujem%20o%20k%C3%BApaciu%20ka%C4%8Fu%20s%20hydromas%C3%A1%C5%BEou." target="_blank" rel="noopener">WhatsApp</a>.</p>
+  <div class="wrap">
+    <h2>Skôr než zavoláte</h2>
+    <div class="qs">
+      <div><h3>Je kúpacia kaďa to isté ako kúpací sud?</h3><p>Áno, sú to dva názvy pre to isté: vaňu s dreveným obložením a pecou na drevo.</p></div>
+      <div><h3>Je v cene DPH a doprava?</h3><p>DPH v cene je. Doprava nie: na Slovensko stojí 300 € za kaďu.</p></div>
+      <div><h3>Potrebujem elektrinu?</h3><p>Áno, na hydromasáž, vzduchové trysky a LED. Stačí bežná zásuvka 230 V.</p></div>
+      <div><h3>Koľko ľudí sa zmestí?</h3><p>Do priemeru 205 cm 4 až 6 ľudí. Kto chce viac miesta, má na výber verziu 225 cm.</p></div>
     </div>
-    <div>
-      <details><summary>Je v cene DPH a doprava?</summary><p>DPH v cene je. Doprava nie: na Slovensko stojí 300&nbsp;€ za kaďu.</p></details>
-      <details><summary>Ako dlho čakám na dodanie?</summary><p>1 až 3 týždne podľa zvolenej výbavy.</p></details>
-      <details><summary>Ako sa platí?</summary><p>V hotovosti alebo prevodom pri prevzatí kade. Vopred nič neplatíte.</p></details>
-      <details><summary>Potrebujem elektrinu?</summary><p>Áno, na hydromasáž, vzduchové trysky a LED stačí bežná zásuvka 230&nbsp;V. Vodu ohrievate drevom.</p></details>
-      <details><summary>Koľko ľudí sa zmestí?</summary><p>Do kade s priemerom 205&nbsp;cm sa zmestí 4 až 6 ľudí. Kto chce viac miesta, má na výber verziu 225&nbsp;cm.</p></details>
-      <details><summary>Aký je rozdiel medzi Hydro a Hydro + Air?</summary><p>Hydro + Air má navyše 12 vzduchových trysiek, zateplenú kaďu a výber farby vložky: biela, modrá, čierna alebo sivá.</p></details>
-      <details><summary>Je kúpacia kaďa to isté ako kúpací sud?</summary><p>Áno, sú to dva názvy pre to isté: vaňu s dreveným obložením a pecou na drevo.</p></details>
-    </div>
+    <p class="contact">Zvyšok vám povieme na <a href="tel:+420721439444">+420 721 439 444</a> alebo cez <a class="js-wa" href="https://wa.me/420721439444?text=Dobr%C3%BD%20de%C5%88%2C%20m%C3%A1m%20z%C3%A1ujem%20o%20k%C3%BApaciu%20ka%C4%8Fu%20s%20hydromas%C3%A1%C5%BEou." target="_blank" rel="noopener">WhatsApp</a>.</p>
   </div>
 </section>
 
-<section class="order" id="dopyt">
+<section class="order dark" id="dopyt">
   <div class="wrap grid">
     <div>
-      <h2>Vyrátame cenu aj&nbsp;s&nbsp;dopravou</h2>
-      <p class="lead">Nechajte nám kontakt. Ozveme sa, dohodneme výbavu a termín dodania. Dopyt je nezáväzný.</p>
-      <p class="call">Zavolajte nám:<br><a href="tel:+420721439444">+420&nbsp;721&nbsp;439&nbsp;444</a> · <a class="js-wa" href="https://wa.me/420721439444?text=Dobr%C3%BD%20de%C5%88%2C%20m%C3%A1m%20z%C3%A1ujem%20o%20k%C3%BApaciu%20ka%C4%8Fu%20s%20hydromas%C3%A1%C5%BEou." target="_blank" rel="noopener">WhatsApp</a></p>
+      <h2>Vyrátame vám cenu aj s dopravou</h2>
+      <p class="lead">Nechajte nám kontakt. Ozveme sa, dohodneme výbavu a termín dodania. Dopyt je nezáväzný.</p>
+      <p class="call">Zavolajte nám:<br><a href="tel:+420721439444">+420 721 439 444</a></p>
     </div>
     <form id="leadForm" novalidate>
       <div class="row2">
@@ -416,7 +408,7 @@ footer a:hover{color:#fff}
   </div>
 </footer>
 
-<a class="btn btn-main sticky-cta" href="#dopyt">Chcem ponuku <span class="arr" aria-hidden="true">→</span></a>
+<a class="btn btn-lamp sticky-cta" href="#dopyt">Chcem ponuku <span class="arr" aria-hidden="true">→</span></a>
 <a class="wa-float js-wa" href="https://wa.me/420721439444?text=Dobr%C3%BD%20de%C5%88%2C%20m%C3%A1m%20z%C3%A1ujem%20o%20k%C3%BApaciu%20ka%C4%8Fu%20s%20hydromas%C3%A1%C5%BEou." target="_blank" rel="noopener" aria-label="Napísať na WhatsApp"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg></a>
 
 <div class="cookie" id="cookieBanner" role="dialog" aria-label="Cookies">
@@ -428,6 +420,7 @@ footer a:hover{color:#fff}
 </div>
 
 <script>
+const PREVIEW = ['localhost', '127.0.0.1'].includes(location.hostname); // local draft: no real leads, no pixel
 const CONFIG = {
   // Same relay as the Polish page; it already accepts the hottubelite.pl origin.
   leadEndpoint: 'https://hte-crm.vercel.app/api/notify',
@@ -456,6 +449,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
 // WhatsApp clicks: Contact, not Lead, so the Lead optimisation stays clean.
 // Mobile sticky CTA shows only once the hero buttons are out of view.
 new IntersectionObserver(([e]) => document.body.classList.toggle('past-hero', !e.isIntersecting)).observe(document.querySelector('.hero .cta-row'));
+new IntersectionObserver(([e]) => document.body.classList.toggle('at-form', e.isIntersecting)).observe(document.getElementById('leadForm'));
 document.querySelectorAll('.js-wa').forEach(a => a.addEventListener('click', () => { if (window.fbq) window.fbq('track', 'Contact', { content_name: 'whatsapp' }); }));
 document.querySelectorAll('.js-ask').forEach(a => a.addEventListener('click', () => {
   document.getElementById('lf-model').value = a.dataset.model;
@@ -490,6 +484,7 @@ form.addEventListener('submit', async e => {
     page: location.href
   };
 
+  if (PREVIEW) return setMsg('Náhľad: formulár je v poriadku, nič sa neodoslalo.', 'ok');
   btn.disabled = true; const label = btn.textContent; btn.textContent = 'Odosielam…'; setMsg('', '');
   try {
     const qs = new URLSearchParams(location.search);
@@ -537,7 +532,7 @@ form.addEventListener('submit', async e => {
 /* Meta Pixel only after consent */
 /* Google Ads tag only after consent, same as the Meta Pixel (basic consent mode) */
 function loadGoogleAds() {
-  if (!CONFIG.googleAdsId || window.gtag) return;
+  if (PREVIEW || !CONFIG.googleAdsId || window.gtag) return;
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { dataLayer.push(arguments); };
   gtag('consent', 'default', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
@@ -549,7 +544,7 @@ function loadGoogleAds() {
 }
 
 function loadPixel() {
-  if (!CONFIG.metaPixelId || window.fbq) return;
+  if (PREVIEW || !CONFIG.metaPixelId || window.fbq) return;
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
   n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
