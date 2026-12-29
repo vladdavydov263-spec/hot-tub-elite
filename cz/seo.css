@@ -1,43 +1,51 @@
-/* Article pages under /cz/. Same tokens as the landing, see ../DESIGN-cz.md. */
+/* Article pages under /cz/. Same look as the landing (cz/index.html, green, 29.12.2026). Bump ?v= in the six articles after a change. */
 :root{
-  --ground:#F2F1EC; --stone:#E6E4DC; --ink:#1C1D1A; --muted:#55574F; --line:#CFCCC1;
-  --forest:#1B4A1F; --forest-2:#235E28;
+  --dusk:#143A1C; --dusk-2:#1F5229; --mist:#C3D3C2; --haze:#EBF0E8; --lamp:#F5B53F;
+  --ground:#fff; --ink:#14241A; --muted:#4F5F51; --line:#CAD6C8; --forest:#1B4A1F; --forest-2:#235E28;
   --pad:clamp(20px,5vw,72px);
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--ground);color:var(--ink);font:400 17px/1.6 Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%;height:auto}
-a{color:inherit}
+a{color:inherit;text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--forest-2);outline-offset:3px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 var(--pad)}
-.text{max-width:760px;margin:0 auto;padding:0 var(--pad)}
-h1,h2,.logo{font-weight:800;font-variation-settings:"wdth" 82;text-transform:uppercase;letter-spacing:-.01em}
-h1,h2{line-height:1.02;margin:0}
-h1{font-size:clamp(38px,5vw,64px)}
-h2{font-size:clamp(26px,3vw,38px);margin:56px 0 18px}
+.top :focus-visible,.crumbs :focus-visible,.cta>div>div :focus-visible,footer :focus-visible{outline-color:var(--lamp)}
+.wrap{max-width:1320px;margin:0 auto;padding:0 var(--pad)}
+.text{max-width:calc(720px + 2*var(--pad));margin:0 auto;padding:0 var(--pad)}
+h1,h2{font-weight:750;font-variation-settings:"wdth" 88;letter-spacing:-.025em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(42px,5.6vw,76px);line-height:1;letter-spacing:-.035em}
+h2{font-size:clamp(28px,3vw,40px);margin:64px 0 18px}
 p{margin:0 0 14px}
 ul{margin:0 0 14px;padding-left:20px}
 li{margin-bottom:6px}
 li::marker{color:var(--forest-2)}
 
-.top{position:sticky;top:0;z-index:20;background:var(--ground);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:20;background:var(--dusk);color:#fff}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
-.logo{font-size:22px;text-decoration:none;white-space:nowrap}
-.logo span{color:var(--forest-2)}
+.logo{font-weight:800;font-variation-settings:"wdth" 88;font-size:22px;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+.logo span{color:var(--lamp)}
 .top .right{display:flex;align-items:center;gap:22px}
 .top .tel{font-weight:700;text-decoration:none;white-space:nowrap}
+.top .tel:hover{text-decoration:underline}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:4px;font-weight:700;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:4px;font-weight:700;text-decoration:none;transition:background .15s}
 .btn-main{background:var(--ink);color:#fff}
-.btn-main:hover{background:var(--forest)}
-.btn-light{background:var(--ground);color:var(--ink)}
-.btn-light:hover{background:#fff}
-.top .btn{min-height:42px;padding:0 18px;font-size:15px}
+.btn-main:hover{background:var(--dusk-2)}
+.top .btn{min-height:42px;padding:0 18px;font-size:15px;background:var(--lamp);color:var(--ink)}
+.top .btn:hover{background:#FFC862}
 
-.crumbs{font-size:14px;color:var(--muted);margin:28px 0 18px}
-.lead{font-size:20px;margin:22px 0 28px}
+/* opening: green band across the whole window, the first photo steps out of it */
+.crumbs,.text>h1,.text>.lead{border-image:linear-gradient(var(--dusk),var(--dusk)) fill 0/0/0 100vmax;background:var(--dusk);color:#fff}
+.lead+.photo{border-image:linear-gradient(var(--dusk) 55%,transparent 55%) fill 0/0/0 100vmax}
+
+.crumbs{font-size:14px;color:var(--mist);margin:0;padding:30px 0 20px}
+.lead{font-size:clamp(18px,1.5vw,21px);line-height:1.5;margin:0 0 40px;padding:24px 0 40px}
+.text>.lead{color:#E4ECE2}
+.text>.lead:has(+.photo){margin-bottom:0}
 .photo{margin:0 0 8px}
 .photo img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.photo img[src*="zahrada"]{object-position:50% 33%} /* keeps the garden lamp out of the crop */
+ul+.photo,p:not(.lead)+.photo,table+.photo{margin-top:28px}
 figcaption{margin-top:8px;font-size:15px;color:var(--muted)}
 .photos{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0 0}
 
@@ -48,7 +56,8 @@ cite{font-style:normal;font-weight:700}
 
 table{width:100%;border-collapse:collapse;font-size:16px;margin:0 0 14px}
 th,td{padding:12px 10px 12px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-thead th{border-bottom:3px solid var(--ink);font-weight:800}
+thead th{border-bottom:3px solid var(--ink);font-weight:700}
+td{font-variant-numeric:tabular-nums}
 .num{white-space:nowrap}
 .note{color:var(--muted);font-size:15px}
 
@@ -57,13 +66,12 @@ thead th{border-bottom:3px solid var(--ink);font-weight:800}
 .next a{display:block;padding:16px 0;font-weight:700;text-decoration:none}
 .next a:hover{text-decoration:underline}
 
-.cta{background:var(--forest);color:#EEF1EA;padding:56px 0}
-.cta h2{margin:0 0 16px}
-.cta p{color:#C9D3C4}
+.cta{background:var(--dusk);color:#fff;padding:clamp(48px,6vw,88px) 0}
+.cta h2{margin:0 0 18px;font-size:clamp(34px,4vw,56px);line-height:1.02}
+.cta p{color:var(--mist)}
 .cta a:not(.btn){color:#fff;font-weight:700}
-.cta .btn{margin:6px 0 18px}
 
-footer{background:var(--ink);color:#B9BAB2;font-size:14px;padding:30px 0}
+footer{background:var(--dusk);color:var(--mist);border-top:1px solid var(--dusk-2);font-size:14px;padding:30px 0}
 footer p{margin:0 0 6px}
 footer .guides{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 18px}
 
