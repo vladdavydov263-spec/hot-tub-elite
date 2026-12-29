@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap&subset=latin-ext" rel="stylesheet">
-<link rel="stylesheet" href="../seo.css">
+<link rel="stylesheet" href="../seo.css?v=2">
 <script src="../src.js"></script>
 </head>
 <body>
@@ -27,7 +27,7 @@
     <a class="logo" href="../">Hot Tub <span>Elite</span></a>
     <div class="right">
       <a class="tel" href="tel:+420721439444">+420&nbsp;721&nbsp;439&nbsp;444</a>
-      <a class="btn btn-main" href="../#poptavka">Poptávka</a>
+      <a class="btn btn-main" href="#poptavka">Poptávka</a>
     </div>
   </div>
 </header>
@@ -102,16 +102,39 @@
 <ul class="next">
   <li><a href="../jak-vybrat-koupaci-sud/">Jak vybrat koupací sud</a></li>
   <li><a href="../hydromasaz-nebo-hydro-air/">Hydro, nebo Hydro + Air</a></li>
-  <li><a href="../#poptavka">Nechat poptávku</a></li>
+  <li><a href="#poptavka">Nechat poptávku</a></li>
 </ul>
 </article>
 
-<section class="cta">
-  <div class="text">
+<section class="cta" id="poptavka">
+  <div class="text with-form">
+    <div>
     <h2>Spočítáme cenu i s&nbsp;dopravou</h2>
     <p>Nechte nám kontakt. Ozveme se, domluvíme výbavu a termín dodání. Poptávka je nezávazná.</p>
-    <a class="btn btn-light" href="../#poptavka">Chci nabídku</a>
     <p>Manažer pro ČR: <a href="tel:+420721439444">+420&nbsp;721&nbsp;439&nbsp;444</a> · <a href="https://wa.me/420721439444?text=Dobr%C3%BD%20den%2C%20m%C3%A1m%20z%C3%A1jem%20o%20koupac%C3%AD%20sud%20s%20hydromas%C3%A1%C5%BE%C3%AD." target="_blank" rel="noopener">WhatsApp</a></p>
+    </div>
+    <form class="lead-form" id="leadForm" novalidate>
+      <div class="row2">
+        <label>Jméno<input name="name" autocomplete="name" required></label>
+        <label>Telefon<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+420" required></label>
+      </div>
+      <label>E-mail<input name="email" type="email" autocomplete="email" inputmode="email" required></label>
+      <div class="row2">
+        <label>Model
+          <select name="model">
+            <option value="Ještě nevím" selected>Ještě nevím</option>
+            <option value="Hydro 205 cm">Hydro · 205 cm</option>
+            <option value="Hydro 225 cm">Hydro · 225 cm</option>
+            <option value="Hydro + Air 205 cm">Hydro + Air · 205 cm</option>
+            <option value="Hydro + Air 225 cm">Hydro + Air · 225 cm</option>
+          </select>
+        </label>
+        <label><span>Obec nebo PSČ <span class="opt">(nepovinné)</span></span><input name="city" autocomplete="address-level2"></label>
+      </div>
+      <label class="consent"><input type="checkbox" id="lf-consent"><span>Souhlasím se zpracováním osobních údajů za účelem odpovědi na poptávku a s jejich předáním v zašifrované podobě společnosti Meta pro měření reklamy. <a href="../ochrana-udaju/" target="_blank" rel="noopener">Zásady ochrany údajů</a></span></label>
+      <div class="form-msg" id="lf-msg" role="status"></div>
+      <button class="btn btn-main" id="lf-submit" type="submit">Odeslat poptávku</button>
+    </form>
   </div>
 </section>
 </main>
@@ -123,5 +146,6 @@
     <p>Nadarzyńska 28, 05-555 Przypki, Polsko · <a href="../ochrana-udaju/">Zásady ochrany osobních údajů</a></p>
   </div>
 </footer>
+<script src="../lead-form.js"></script>
 </body>
 </html>
