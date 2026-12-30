@@ -21,6 +21,8 @@ async function putJson(path, data) {
   });
 }
 
+export const readBlob = getJson, writeBlob = putJson;
+
 // Every lead is kept twice: its own file leads/<id>.json (the source of truth) and one combined
 // index/leads.json that the CRM reads. Reading one index costs one Blob operation instead of one per
 // lead; reading file by file every minute used up the free Blob quota on 03.12.2026.

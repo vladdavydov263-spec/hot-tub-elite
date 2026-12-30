@@ -356,7 +356,16 @@ async function load() {
   $('loginView').hidden = true; $('appView').hidden = false;
   $('whoLabel').textContent = me;
   render();
+  openFromLink();
 }
+// Links in the Telegram reminders look like /#lead=<id>.
+function openFromLink() {
+  const id = (location.hash.match(/^#lead=([a-z0-9-]+)$/) || [])[1];
+  if (!id) return;
+  history.replaceState(null, '', location.pathname);
+  openLead(id);
+}
+window.addEventListener('hashchange', () => { if (leads.length) openFromLink(); });
 
 /* ---------- filters / tabs ---------- */
 function matches(l, anyMonth) {

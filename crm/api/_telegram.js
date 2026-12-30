@@ -5,18 +5,12 @@
 // Bot: @loghottube_bot. A chat id is inert without the token, so it is not a secret.
 const DEFAULT_CHAT_ID = '-1003956851336';
 
-function escapeHtml(value) {
+export function escapeHtml(value) {
   return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 // Expects already cleaned and length-capped fields. Returns true once Telegram accepted the message.
 export async function sendTelegram(lead, tries = 1) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  if (!token) {
-    console.error('TELEGRAM_BOT_TOKEN is not set');
-    return false;
-  }
-
   const lines = [
     '\u{1F6C1} <b>Nowe zapytanie — Hot Tub Elite</b>',
     '',
@@ -29,6 +23,16 @@ export async function sendTelegram(lead, tries = 1) {
   if (lead.channel) lines.push('', `<b>Джерело:</b> ${escapeHtml(lead.channel)}`);
   lines.push('', `<i>${escapeHtml(lead.page || 'strona główna')}</i>`);
   lines.push(`<i>${new Date().toLocaleString('pl-PL', { timeZone: 'Europe/Warsaw' })}</i>`);
+  return postTelegram(lines.join('\n'), tries);
+}
+
+// Sends ready HTML text to the group.
+export async function postTelegram(text, tries = 1) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) {
+    console.error('TELEGRAM_BOT_TOKEN is not set');
+    return false;
+  }
 
   for (let i = 0; i < tries; i++) {
     if (i) await new Promise((resolve) => setTimeout(resolve, 500));
@@ -38,7 +42,7 @@ export async function sendTelegram(lead, tries = 1) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           chat_id: process.env.TELEGRAM_CHAT_ID || DEFAULT_CHAT_ID,
-          text: lines.join('\n'),
+          text,
           parse_mode: 'HTML',
           disable_web_page_preview: true,
         }),
