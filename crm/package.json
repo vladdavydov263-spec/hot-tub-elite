@@ -4,5 +4,8 @@
   "version": "1.0.0",
   "description": "Mini CRM for Hot Tub Elite Czech leads",
   "type": "module",
-  "dependencies": { "@vercel/blob": "^2.9.0" }
+  "dependencies": {
+    "@vercel/blob": "^2.9.0",
+    "nodemailer": "^11.4.1"
+  }
 }

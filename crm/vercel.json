@@ -1,1 +1,1 @@
-{ "regions": ["fra1"] }
+{ "regions": ["fra1"], "functions": { "api/mail.js": { "includeFiles": "files/**", "maxDuration": 30 } } }

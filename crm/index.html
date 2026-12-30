@@ -115,6 +115,18 @@ dt{color:var(--ink2)}dd{margin:0;word-break:break-word}
 .cfg .tot{background:#f8f6f2;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px}
 .cfg .tot div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
 .cfg .tot .sum{font-weight:700;font-size:16px;border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
+/* calculator */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+.calc .side{position:sticky;top:110px}
+.calc .big{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.calc .big button{flex:1;min-width:110px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px 8px;cursor:pointer;font-weight:600}
+.calc .big button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.calc .side .sum{font-size:20px}
+.cfg .tot .lines{display:block}
+@media (max-width:860px){.calc{grid-template-columns:minmax(0,1fr);gap:8px}.calc .side{display:contents}.calc .tot{position:sticky;bottom:8px;z-index:2;border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.14)}.calc .tot .lines{display:none}.calc .tot .sum{border:0;margin:0;padding:0}}
+.modal .foot{position:sticky;bottom:-18px;background:#fff;display:flex;gap:8px;justify-content:flex-end;padding:10px 0 18px;margin-bottom:-18px}
+#views{max-width:100%;overflow-x:auto}
+.modal form.wide{width:min(680px,100%)}
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
 .modal form{background:#fff;border-radius:16px;padding:18px;width:min(440px,100%);max-height:90vh;overflow:auto}
@@ -144,6 +156,7 @@ dt{color:var(--ink2)}dd{margin:0;word-break:break-word}
       <h1>Заявки CZ <small>Hot Tub Elite</small></h1>
       <div class="seg" id="views">
         <button data-v="list" class="on">Список</button>
+        <button data-v="calc">Калькулятор</button>
         <button data-v="months">Місяці</button>
         <button data-v="dash">Дашборд</button>
         <button data-v="board">Дошка</button>
@@ -166,6 +179,7 @@ dt{color:var(--ink2)}dd{margin:0;word-break:break-word}
       <div class="list" id="list"></div>
     </div>
     <div id="boardView" hidden><div class="board" id="board"></div></div>
+    <div id="calcView" hidden></div>
     <div id="monthsView" hidden></div>
     <div id="statsView" hidden></div>
     <div id="dashView" hidden></div>
@@ -201,6 +215,23 @@ dt{color:var(--ink2)}dd{margin:0;word-break:break-word}
   </form>
 </div>
 
+<div class="modal" id="mailModal" hidden>
+  <form id="mailForm" class="wide">
+    <h2>Лист клієнту</h2>
+    <p class="meta" id="mailFrom"></p>
+    <label class="f">Кому<input name="to" type="email" required></label>
+    <label class="f">Шаблон<select name="tpl"></select></label>
+    <label class="f">Тема<input name="subject" required maxlength="200"></label>
+    <label class="f">Текст<textarea name="text" rows="14" required></textarea></label>
+    <label class="f">PDF<select name="file"></select></label>
+    <p class="meta" id="mailNote"></p>
+    <div class="foot"><p class="err" id="mailErr" style="margin:0;flex:1"></p>
+      <button type="button" class="btn" id="mailCancel">Закрити</button>
+      <button class="btn main" id="mailSend">Надіслати</button>
+    </div>
+  </form>
+</div>
+
 <script>
 const STATUS = {
   new: 'Нова', contacted: "Зв'язались", thinking: 'Думає', agreed: 'Домовились',
@@ -222,34 +253,35 @@ const PRICE = { 'Hydro + Air|205': '69700', 'Hydro + Air|225': '75500', 'Hydro|2
 // Slovak prices, EUR, without delivery. Amounts are stored in Kč for every market, so these are converted by the ECB rate.
 const PRICE_SK = { 'Hydro + Air|205': 2850, 'Hydro + Air|225': 3090, 'Hydro|205': 2650, 'Hydro|225': 2850 };
 
-// Paid extras from the client's list (30.12.2026): price in Kč, or in € where `eur` is set. `qty` = can be ordered several times.
+// Paid extras from the client's list (30.12.2026), `cs` = the client's Czech wording for letters: price in Kč, or in € where `eur` is set. `qty` = can be ordered several times.
 const EXTRAS = [
   ['Піч', [
-    { id: 'stove_in', t: 'Внутрішня піч', czk: 8400 },
-    { id: 'stove_add', t: 'Додаткова піч', czk: 8400 },
-    { id: 'aisi316_out', t: 'Сталь AISI 316, зовнішня піч', eur: 100 },
-    { id: 'aisi316_in', t: 'Сталь AISI 316, внутрішня піч', eur: 150 },
-    { id: 'chimney', t: 'Додатковий 1 м димоходу', czk: 820, qty: true },
+    { id: 'stove_add', cs: 'přídavná kamna', t: 'Додаткова піч', czk: 8400 },
+    { id: 'aisi316_out', cs: 'nerez AISI 316, venkovní kamna', t: 'Сталь AISI 316, зовнішня піч', eur: 100 },
+    { id: 'aisi316_in', cs: 'nerez AISI 316, vnitřní kamna', t: 'Сталь AISI 316, внутрішня піч', eur: 150 },
+    { id: 'chimney', cs: '1 m komína navíc', t: 'Додатковий 1 м димоходу', czk: 820, qty: true },
   ]],
   ['Обшивка', [
-    { id: 'clad_composite', t: 'Композит', czk: 5500 },
-    { id: 'clad_thermo', t: 'Термодерево', czk: 7000 },
+    { id: 'clad_composite', cs: 'obklad kompozit', t: 'Композит', czk: 5500 },
+    { id: 'clad_thermo', cs: 'obklad thermowood', t: 'Термодерево', czk: 7000 },
   ]],
   ['Чаша й комфорт', [
-    { id: 'jets8', t: '+8 гідромасажних форсунок', czk: 5700 },
-    { id: 'glitter', t: 'Чаша з блискітками', czk: 2760 },
-    { id: 'mini_led', t: 'Міні-LED підсвітка', czk: 1660 },
-    { id: 'headrest', t: 'Підголівник', czk: 300, qty: true },
-    { id: 'shelf', t: "Дерев'яна полиця", czk: 1100 },
+    { id: 'jets8', cs: '8 hydromasážních trysek navíc', t: '+8 гідромасажних форсунок', czk: 5700 },
+    { id: 'glitter', cs: 'třpytivá vana (brokát)', t: 'Чаша з блискітками', czk: 2760 },
+    { id: 'mini_led', cs: 'mini LED', t: 'Міні-LED підсвітка', czk: 1660 },
+    { id: 'headrest', cs: 'opěrka hlavy', t: 'Підголівник', czk: 300, qty: true },
+    { id: 'shelf', cs: 'dřevěná police', t: "Дерев'яна полиця", czk: 1100 },
   ]],
   ['Фільтр і безпека', [
-    { id: 'sand_filter', t: 'Зовнішній пісочний фільтр', czk: 8400 },
-    { id: 'filter_hole', t: 'Отвір під зовнішній фільтр', czk: 2500 },
-    { id: 'safety_switch', t: 'Захисний вимикач', czk: 1400 },
-    { id: 'service_door', t: 'Ревізійні дверцята', czk: 1400 },
+    { id: 'sand_filter', cs: 'externí pískový filtr', t: 'Зовнішній пісочний фільтр', czk: 8400 },
+    { id: 'filter_hole', cs: 'otvor pro externí filtr', t: 'Отвір під зовнішній фільтр', czk: 2500 },
+    { id: 'safety_switch', cs: 'bezpečnostní vypínač', t: 'Захисний вимикач', czk: 1400 },
+    { id: 'service_door', cs: 'revizní dvířka', t: 'Ревізійні дверцята', czk: 1400 },
   ]],
 ];
 const EXTRA_LIST = EXTRAS.flatMap(([, items]) => items);
+// Delivery is a tick like the extras (deal.extras.delivery), but its price depends on the country.
+const DELIVERY = { CZ: { czk: 7500 }, SK: { eur: 300 } };
 const CLADDINGS = { clad_composite: 'Композит', clad_thermo: 'Термодерево' };
 
 let key = localStorage.getItem('hte_crm_key') || '';
@@ -290,8 +322,8 @@ const noTask = (l) => isOpen(l) && !l.nextContact;
 // Notes from the first version are shown as the first comment.
 const commentsOf = (l) => [...(l.note ? [{ at: l.createdAt, author: '', text: l.note }] : []), ...(l.comments || [])];
 
-async function api(method, body) {
-  const res = await fetch('/api/leads', {
+async function api(method, body, path = '/api/leads') {
+  const res = await fetch(path, {
     method,
     headers: { 'x-crm-key': key, 'x-crm-user': encodeURIComponent(me), 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
@@ -367,6 +399,8 @@ function render() {
   $('dashView').hidden = view !== 'dash';
   if (view === 'list') renderList();
   if (view === 'board') renderBoard();
+  $('calcView').hidden = view !== 'calc';
+  if (view === 'calc') renderCalc();
   if (view === 'months') renderMonths();
   if (view === 'stats') renderStats();
   if (view === 'dash') renderDash();
@@ -502,6 +536,7 @@ async function loadAds(fresh) {
     ads = await res.json();
   } catch { ads = { ok: false, error: 'network' }; }
   adsLoading = false;
+  if (view === 'calc') { calcTotals(); return; }
   if (view !== 'dash' && !fxRate()) return; // nothing new to show
   render();
 }
@@ -686,7 +721,7 @@ $('q').addEventListener('input', render);
 $('reloadBtn').addEventListener('click', () => { ads = null; load().catch(() => showLogin('Не вдалося завантажити заявки, увійдіть ще раз')); });
 document.querySelector('main').addEventListener('click', (e) => { const c = e.target.closest('.lead'); if (c) openLead(c.dataset.id); });
 $('shade').addEventListener('click', closeLead);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeLead(); $('addModal').hidden = true; } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('mailModal').hidden) { $('mailModal').hidden = true; return; } closeLead(); $('addModal').hidden = true; } });
 
 function replaceLead(lead) { leads = leads.map((l) => (l.id === lead.id ? lead : l)); }
 
@@ -711,7 +746,7 @@ function openLead(id) {
     <div class="row">
       <a href="${telHref(l.phone)}">📞 ${esc(l.phone)}</a>
       <a href="${waHref(l.phone, isSk(l), isPl(l))}" target="_blank" rel="noopener">WhatsApp</a>
-      ${l.email ? `<a href="mailto:${esc(l.email)}">✉️ E-mail</a>` : ''}
+      <button class="btn" id="mailBtn" style="font-size:14px">✉️ Написати лист</button>
     </div>
     <div class="saved" id="saved"></div>
 
@@ -758,12 +793,8 @@ function openLead(id) {
 
     <div class="sec cfg" id="cfg"><h4>Конфігуратор</h4>
       <p class="meta" style="margin:0">Комплектація й розмір беруться з блоку «Угода».</p>
-      ${EXTRAS.map(([group, items]) => `<h5>${group}</h5>${items.map((x) => {
-        const n = (d.extras || {})[x.id] || 0;
-        return `<div class="it"><label><input type="checkbox" data-x="${x.id}"${n ? ' checked' : ''}><span>${esc(x.t)}</span></label>
-          ${x.qty ? `<input type="number" min="1" max="20" value="${n || 1}" data-q="${x.id}" aria-label="Кількість: ${esc(x.t)}"${n ? '' : ' hidden'}>` : ''}
-          <span class="pr">+${x.eur ? x.eur + ' €' : kc(x.czk)}</span></div>`;
-      }).join('')}`).join('')}
+      ${extrasHtml(d.extras)}
+      ${isPl(l) ? '' : `<h5>Доставка</h5><div class="it"><label><input type="checkbox" data-x="delivery"${d.extras?.delivery ? ' checked' : ''}><span>Доставка й монтаж</span></label><span class="pr">+${isSk(l) ? DELIVERY.SK.eur + ' €' : kc(DELIVERY.CZ.czk)}</span></div>`}
       <label class="f">Базова ціна балії, Kč (якщо не за прайсом)<input data-deal="basePrice" inputmode="numeric" value="${esc(d.basePrice)}"></label>
       <div class="tot" id="cfgTotal"></div>
     </div>
@@ -815,16 +846,33 @@ function openLead(id) {
     catch { $('saved').textContent = 'Не вдалося видалити'; }
   };
   $('cfg').addEventListener('change', onExtra);
+  $('mailBtn').onclick = openMail;
   priceHint();
 }
 
 /* ---------- configurator ---------- */
 const eurRate = () => (fxRate() ? ads.fx.usdPerEur / ads.fx.usdPerCzk : 0); // Kč for 1 €
 const extraCzk = (x) => (x.eur ? Math.round(x.eur * eurRate()) : x.czk);
-function readExtras() {
+const extrasHtml = (picked = {}) => EXTRAS.map(([group, items]) => `<h5>${group}</h5>${items.map((x) => {
+  const n = (picked || {})[x.id] || 0;
+  return `<div class="it"><label><input type="checkbox" data-x="${x.id}"${n ? ' checked' : ''}><span>${esc(x.t)}</span></label>
+    ${x.qty ? `<input type="number" min="1" max="20" value="${n || 1}" data-q="${x.id}" aria-label="Кількість: ${esc(x.t)}"${n ? '' : ' hidden'}>` : ''}
+    <span class="pr">+${x.eur ? x.eur + ' €' : kc(x.czk)}</span></div>`;
+}).join('')}`).join('');
+// Keeps the ticks consistent: quantity shows only for a ticked line, one cladding per tub.
+function syncTicks(root, e) {
+  const id = e.target.dataset.x, q = e.target.dataset.q;
+  if (id) {
+    const qty = root.querySelector(`[data-q=${id}]`); if (qty) qty.hidden = !e.target.checked;
+    if (CLADDINGS[id] && e.target.checked) Object.keys(CLADDINGS).forEach((x) => { if (x !== id) root.querySelector(`[data-x=${x}]`).checked = false; });
+  }
+  if (q) e.target.value = readExtras(root)[q] || 1;
+  return Boolean(id || q);
+}
+function readExtras(root = $('cfg')) {
   const out = {};
-  $('cfg').querySelectorAll('[data-x]:checked').forEach((c) => {
-    const q = $('cfg').querySelector(`[data-q=${c.dataset.x}]`);
+  root.querySelectorAll('[data-x]:checked').forEach((c) => {
+    const q = root.querySelector(`[data-q=${c.dataset.x}]`);
     out[c.dataset.x] = q ? Math.min(20, Math.max(1, Math.round(Number(q.value)) || 1)) : 1;
   });
   return out;
@@ -832,22 +880,11 @@ function readExtras() {
 // Ticks come in quick bursts, so they are saved together after a short pause (each save is a paid Blob write).
 let pendingDeal = null, extraTimer = 0;
 function onExtra(e) {
-  const id = e.target.dataset.x, q = e.target.dataset.q;
-  if (!id && !q) return;
-  const box = (x) => $('cfg').querySelector(`[data-x=${x}]`);
-  const field = (name) => $('drawer').querySelector(`[data-deal=${name}]`);
-  const patch = {};
-  if (id) {
-    const on = e.target.checked;
-    const qty = $('cfg').querySelector(`[data-q=${id}]`); if (qty) qty.hidden = !on;
-    if (CLADDINGS[id]) { // one cladding per tub; keeps the deal field in step
-      if (on) Object.keys(CLADDINGS).forEach((x) => { if (x !== id) box(x).checked = false; });
-      if (on || field('cladding').value === CLADDINGS[id]) patch.cladding = field('cladding').value = on ? CLADDINGS[id] : '';
-    }
-    if (id === 'stove_in' && (on || field('stove').value === 'Внутрішня')) patch.stove = field('stove').value = on ? 'Внутрішня' : '';
-  }
+  if (!syncTicks($('cfg'), e)) return;
+  const id = e.target.dataset.x, patch = {};
+  const cladding = $('drawer').querySelector('[data-deal=cladding]');
+  if (CLADDINGS[id] && (e.target.checked || cladding.value === CLADDINGS[id])) patch.cladding = cladding.value = e.target.checked ? CLADDINGS[id] : '';
   const extras = readExtras();
-  if (q) e.target.value = extras[q] || 1;
   pendingDeal = { ...pendingDeal, ...patch, extras };
   clearTimeout(extraTimer);
   extraTimer = setTimeout(() => save({}), 700);
@@ -856,7 +893,8 @@ function onExtra(e) {
 function renderTotal(listPrice) {
   const manual = num($('drawer').querySelector('[data-deal=basePrice]').value);
   const base = manual || num(listPrice);
-  const picked = Object.entries(readExtras()).map(([id, n]) => ({ ...EXTRA_LIST.find((x) => x.id === id), n }));
+  const picked = Object.entries(readExtras())
+    .map(([id, n]) => ({ ...(id === 'delivery' ? { t: 'Доставка й монтаж', ...DELIVERY[isSk(current) ? 'SK' : 'CZ'] } : EXTRA_LIST.find((x) => x.id === id)), n }));
   const noRate = !eurRate() && picked.some((x) => x.eur);
   const sum = base + picked.reduce((s, x) => s + extraCzk(x) * x.n, 0);
   const amount = $('drawer').querySelector('[data-f=amount]');
@@ -864,7 +902,7 @@ function renderTotal(listPrice) {
   $('cfgTotal').innerHTML = `
     <div><span>Балія${manual ? ' (своя ціна)' : ''}</span><span>${base ? kc(base) : 'немає ціни'}</span></div>
     ${picked.map((x) => `<div><span>${esc(x.t)}${x.n > 1 ? ' × ' + x.n : ''}</span><span>${x.eur && !eurRate() ? x.eur * x.n + ' €' : kc(extraCzk(x) * x.n)}</span></div>`).join('')}
-    ${ready ? `<div class="sum"><span>Разом без доставки</span><span class="pr">${kc(sum)}</span></div>${fxRate() ? `<div class="meta"><span></span><span>≈ ${usd(toUsd(sum))}</span></div>` : ''}<div hidden></div>` : ''}
+    ${ready ? `<div class="sum"><span>${readExtras().delivery ? 'Разом із доставкою' : 'Разом без доставки'}</span><span class="pr">${kc(sum)}</span></div>${fxRate() ? `<div class="meta"><span></span><span>≈ ${usd(toUsd(sum))}</span></div>` : ''}<div hidden></div>` : ''}
     ${!base ? '<p class="meta" style="margin:6px 0 0">Оберіть комплектацію й розмір або впишіть базову ціну.</p>' : ''}
     ${noRate ? '<p class="meta" style="margin:6px 0 0">Курс євро ще не завантажився, тому підсумку немає.</p>' : ''}
     ${ready && num(amount.value) !== sum ? '<button class="btn main" id="useTotal" style="margin-top:8px;width:100%">Записати в суму угоди</button>' : ''}`;
@@ -914,14 +952,16 @@ const addForm = $('addForm');
 addForm.elements.source.innerHTML = Object.entries(SOURCES).filter(([k]) => k !== 'landing').map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
 addForm.elements.model.innerHTML = opt(MODELS, '');
 addForm.elements.wantMonth.innerHTML = '<option value="">Не знаємо</option>' + nextMonths(12).map((m) => `<option value="${m}">${monthName(m)}</option>`).join('');
-$('addBtn').onclick = () => { addForm.reset(); $('addErr').textContent = ''; $('addModal').hidden = false; addForm.elements.name.focus(); };
+let afterAdd = null; // set by the calculator: writes the calculation into the new lead
+$('addBtn').onclick = () => { afterAdd = null; addForm.reset(); $('addErr').textContent = ''; $('addModal').hidden = false; addForm.elements.name.focus(); };
 $('addCancel').onclick = () => { $('addModal').hidden = true; };
 addForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const body = Object.fromEntries(['name', 'phone', 'email', 'city', 'source', 'model', 'wantMonth', 'comment'].map((k) => [k, addForm.elements[k].value.trim()]));
   try {
     const { lead } = await api('POST', body);
-    leads.unshift(lead); $('addModal').hidden = true; render(); openLead(lead.id);
+    leads.unshift(lead); $('addModal').hidden = true; render();
+    if (afterAdd) { const fn = afterAdd; afterAdd = null; await fn(lead.id); } else openLead(lead.id);
   } catch (err) {
     if (err.data && err.data.error === 'duplicate') {
       $('addErr').innerHTML = `Цей телефон уже є: <a href="#" id="dupLink">${esc(err.data.name)}</a>`;
@@ -930,12 +970,225 @@ addForm.addEventListener('submit', async (e) => {
   }
 });
 
+/* ---------- calculator (no lead needed, for use during a call) ---------- */
+const calc = { market: 'CZ', kit: 'Hydro + Air', size: '205', delivery: true };
+const inEur = (czk) => Math.round(czk / eurRate()).toLocaleString('uk-UA') + ' €';
+// One price calculation for the calculator and the letters. ok = false while a price or the € rate is missing.
+function quote({ market, kit, size, extras, base: manual }) {
+  const sk = market === 'SK', rate = eurRate();
+  const list = sk ? (PRICE_SK[kit + '|' + size] || 0) * rate : num(PRICE[kit + '|' + size]);
+  const base = Math.round(manual || (market === 'PL' ? 0 : list));
+  const items = Object.entries(extras || {}).map(([id, n]) => ({ x: EXTRA_LIST.find((e) => e.id === id), n })).filter((i) => i.x)
+    .map((i) => ({ ...i, czk: extraCzk(i.x) * i.n }));
+  const ship = DELIVERY[market] || {};
+  const delivery = Math.round(ship.eur ? ship.eur * rate : ship.czk || 0);
+  const sum = base + items.reduce((t, i) => t + i.czk, 0);
+  return { base, items, sum, delivery, total: sum + delivery, ok: Boolean(base && (rate || !(sk || items.some((i) => i.x.eur)))) };
+}
+const calcQuote = () => quote({ ...calc, extras: readExtras($('calcX')) });
+
+function renderCalc() {
+  if (!$('calcX')) {
+    $('calcView').innerHTML = `<div class="calc">
+      <div class="panel cfg">
+        <div class="big" data-k="market"><button data-val="CZ">Чехія</button><button data-val="SK">Словаччина</button></div>
+        <div class="big" data-k="kit"><button data-val="Hydro + Air">Hydro + Air</button><button data-val="Hydro">Hydro</button></div>
+        <div class="big" data-k="size"><button data-val="205">205 см</button><button data-val="225">225 см</button></div>
+        <div id="calcX">${extrasHtml()}</div>
+      </div>
+      <div class="panel cfg side">
+        <div class="tot" id="calcTot" style="margin-top:0"></div>
+        <div class="it"><label><input type="checkbox" id="calcShip" checked><span>Доставка й монтаж</span></label><span class="pr" id="calcShipPr"></span></div>
+        <div class="row" style="margin:10px 0 0"><button class="btn" id="calcCopy">Скопіювати чеською</button><button class="btn" id="calcReset">Очистити</button></div>
+        <label class="f">Записати в заявку<select id="calcLead"></select></label>
+        <div class="row" style="margin:8px 0 0"><button class="btn main" id="calcSave">Записати</button><button class="btn" id="calcNew">+ Нова заявка</button></div>
+        <p class="saved" id="calcMsg" style="margin:6px 0 0"></p>
+      </div></div>`;
+    $('calcView').querySelectorAll('.big').forEach((g) => { g.onclick = (e) => { const b = e.target.closest('[data-val]'); if (b) { calc[g.dataset.k] = b.dataset.val; calcTotals(); } }; });
+    $('calcX').addEventListener('change', (e) => { if (syncTicks($('calcX'), e)) calcTotals(); });
+    $('calcShip').onchange = (e) => { calc.delivery = e.target.checked; calcTotals(); };
+    $('calcReset').onclick = () => { Object.assign(calc, { market: 'CZ', kit: 'Hydro + Air', size: '205', delivery: true }); $('calcView').innerHTML = ''; renderCalc(); };
+    $('calcCopy').onclick = async () => {
+      const q = calcQuote(); if (!q.ok) return;
+      try { await navigator.clipboard.writeText(quoteText(q, calc, calc.delivery)); $('calcMsg').textContent = 'Скопійовано ✓'; } catch { $('calcMsg').textContent = 'Браузер не дав скопіювати'; }
+    };
+    $('calcSave').onclick = () => { const id = $('calcLead').value; if (id) calcToLead(id); else $('calcMsg').textContent = 'Оберіть заявку або створіть нову'; };
+    $('calcNew').onclick = () => { $('addBtn').onclick(); addForm.elements.model.value = `${calc.kit} ${calc.size} cm`; afterAdd = (id) => calcToLead(id, true); };
+  }
+  const chosen = $('calcLead').value;
+  $('calcLead').innerHTML = '<option value="">Оберіть клієнта</option>' + leads.filter(isOpen).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .map((l) => `<option value="${esc(l.id)}">${esc(l.name)} · ${esc(l.phone)}</option>`).join('');
+  $('calcLead').value = chosen; if ($('calcLead').selectedIndex < 0) $('calcLead').value = '';
+  calcTotals();
+}
+
+function calcTotals() {
+  if (!$('calcX')) return;
+  $('calcView').querySelectorAll('.big').forEach((g) => g.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.val === calc[g.dataset.k])));
+  const q = calcQuote(), sk = calc.market === 'SK';
+  const cash = (czk) => (sk ? inEur(czk) : kc(czk));
+  const total = calc.delivery ? q.total : q.sum;
+  $('calcShipPr').textContent = sk ? '+300 €' : '+' + kc(DELIVERY.CZ.czk);
+  $('calcMsg').textContent = '';
+  $('calcTot').innerHTML = q.ok ? `<div class="lines" style="padding:0">
+      ${[[`Балія ${calc.kit} ${calc.size}`, q.base], ...q.items.map((i) => [i.x.t + (i.n > 1 ? ' × ' + i.n : ''), i.czk]), ...(calc.delivery ? [['Доставка й монтаж', q.delivery]] : [])]
+    .map(([t, v]) => `<div><span>${esc(t)}</span><span class="pr">${cash(v)}</span></div>`).join('')}</div>
+    <div class="sum"><span>${calc.delivery ? 'Разом із доставкою' : 'Разом без доставки'}</span><span class="pr">${cash(total)}</span></div>
+    ${eurRate() ? `<div class="meta"><span></span><span>≈ ${sk ? kc(total) : inEur(total)}</span></div>` : ''}`
+    : '<p class="meta" style="margin:0">Чекаю на курс євро. Якщо він не з\'явиться, натисніть ↻ угорі.</p>';
+  ['calcCopy', 'calcSave', 'calcNew'].forEach((b) => { $(b).disabled = !q.ok; });
+}
+
+async function calcToLead(id, fresh) {
+  const q = calcQuote(), l = leads.find((x) => x.id === id);
+  if (!q.ok || !l) return;
+  if (!fresh && marketOf(l) !== calc.market) { $('calcMsg').textContent = `Ця заявка з іншої країни (${marketOf(l)}). Перемкніть країну в калькуляторі.`; return; }
+  const extras = { ...readExtras($('calcX')), ...(calc.delivery ? { delivery: 1 } : {}) }, sum = calc.delivery ? q.total : q.sum;
+  if (num(l.amount) && num(l.amount) !== sum && !confirm(`У заявці «${l.name}» вже стоїть сума ${kc(num(l.amount))}. Замінити на ${kc(sum)} (${calc.delivery ? 'з доставкою' : 'без доставки'})?`)) return;
+  const clad = Object.keys(CLADDINGS).find((x) => extras[x]);
+  try {
+    const { lead } = await api('PATCH', { id, amount: String(sum), ...(fresh && calc.market === 'SK' ? { model: `SK · ${calc.kit} ${calc.size} cm` } : {}), deal: { kit: calc.kit, size: calc.size, extras, basePrice: '', ...(clad ? { cladding: CLADDINGS[clad] } : {}) } });
+    replaceLead(lead); render(); openLead(id);
+    $('calcMsg').textContent = `Записано ✓ Сума ${calc.delivery ? 'з доставкою' : 'без доставки'}`;
+  } catch { $('calcMsg').textContent = 'Не записалось, спробуйте ще раз'; }
+}
+
+/* ---------- letters ---------- */
+const csMoney = (czk, market) => (market === 'SK' ? Math.round(czk / eurRate()) + ' €' : czk.toLocaleString('cs-CZ') + ' Kč');
+// Czech price lines, shared by the letters and the calculator's copy button.
+function quoteText(q, o, withDelivery = true) {
+  const m = (v) => csMoney(v, o.market);
+  return [`– sud ${o.kit}, průměr ${o.size} cm: ${m(q.base)}`,
+    ...q.items.map((i) => `– ${i.x.cs}${i.n > 1 ? ` (${i.n}×)` : ''}: ${m(i.czk)}`),
+    ...(withDelivery ? [`– doprava a montáž: ${m(q.delivery)}`] : []),
+    `Celkem ${withDelivery ? '' : 'bez dopravy '}${m(withDelivery ? q.total : q.sum)} včetně DPH`].join('\n');
+}
+const CS_COLOR = { 'Білий': 'bílá', 'Синій': 'modrá', 'Чорний': 'černá', 'Сірий': 'šedá' };
+const CS_STOVE = { 'Зовнішня': 'venku', 'Внутрішня': 'uvnitř' };
+const marketOf = (l) => (isSk(l) ? 'SK' : isPl(l) ? 'PL' : 'CZ');
+function leadOffer(l) {
+  const d = l.deal || {}, m = (l.model || '').replace(/^(CZ|SK) · /, '');
+  return { market: marketOf(l), extras: d.extras || {}, base: num(d.basePrice),
+    kit: d.kit || (m.startsWith('Hydro + Air') ? 'Hydro + Air' : m.startsWith('Hydro') ? 'Hydro' : ''), size: d.size || (m.match(/(205|225)/) || [])[1] || '' };
+}
+// Wording: the approved letters from the sales script doc (tab «Листи на пошту»). [Brackets] = the manager fills in; they block sending.
+function letters(l) {
+  const o = leadOffer(l), q = quote(o), mk = o.market, d = l.deal || {};
+  const ok = q.ok && o.kit && o.size;
+  const model = `${o.kit || '[model]'} ${o.size || '[průměr]'} cm`;
+  const total = ok ? csMoney(q.total, mk) : '[cena]', lines = ok ? quoteText(q, o) : '[výbava a cena]';
+  const one = (kit, size) => { const x = quote({ market: mk, kit, size }); return x.ok ? { p: csMoney(x.base, mk), t: csMoney(x.total, mk) } : { p: '[cena]', t: '[cena]' }; };
+  const ship = quote({ market: mk, kit: 'Hydro', size: '205' }), shipP = ship.ok ? csMoney(ship.delivery, mk) : '[cena dopravy]';
+  const day = l.nextContact && l.nextContact >= today() ? `${Number(l.nextContact.slice(8))}. ${Number(l.nextContact.slice(5, 7))}.` : '[den]';
+  const name = /^nikoletta/i.test(me) ? 'Nikoletta Kamírová' : me;
+  const wrap = (...p) => ['Dobrý den,', ...p, `S pozdravem\n${name}\nHot Tub Elite\nTel.: +420 721 439 444\nhottubelite.pl/${mk === 'SK' ? 'sk' : 'cz'}`].join('\n\n');
+  const extra = [CS_COLOR[d.color] && `vana ${CS_COLOR[d.color]}`, CS_STOVE[d.stove] && `kamna ${CS_STOVE[d.stove]}`].filter(Boolean).join(', ');
+  const general = mk === 'SK' ? 'HotTubElite-SK-ponuka.pdf' : 'HotTubElite-nabidka.pdf';
+  const pdf = o.kit && o.size ? `HotTubElite-${mk === 'SK' ? 'SK-' : ''}${o.kit === 'Hydro' ? 'Hydro' : 'Hydro-Air'}-${o.size}.pdf` : general;
+  // The model PDF prints the list price, so it is not attached by itself when the letter's total differs.
+  const modelPdf = q.items.length || o.base ? '' : pdf;
+  const blank = { t: 'Порожній лист', s: '', b: wrap('[text]'), f: '' };
+  if (mk === 'PL') return [{ ...blank, b: `Dzień dobry,\n\n[tekst]\n\nPozdrawiam\n${name}\nHot Tub Elite` }];
+  const inPdf = modelPdf ? ' v PDF' : '';
+  return [
+    { t: 'Після дзвінка, модель обрана', s: `Vaše nabídka – sud ${model}, celkem ${total}`, f: modelPdf, b: wrap(
+      `děkuji za příjemný telefonát. Jak jsme se domluvili, posílám nabídku${inPdf}.`, lines + (extra ? `\n${extra[0].toUpperCase() + extra.slice(1)}` : ''),
+      'Neplatíte nic předem – hotově nebo převodem zaplatíte až při převzetí. Na celý sud máte záruku 2 roky. Termín dodání je 1 až 3 týdny podle vytížení výroby.',
+      `Zavolám Vám ${day} Pokud se rozhodnete dřív, stačí odpovědět na tento e-mail.`) },
+    { t: 'Не додзвонилась / модель не обрана', s: 'Koupací sudy s hydromasáží – ceny a výbava', f: general, b: wrap(
+      'volala jsem Vám kvůli Vaší poptávce, ale nezastihla jsem Vás. Posílám proto přehled našich sudů v PDF.',
+      `– Hydro – 8 hydromasážních trysek, LED, zateplené víko: 205 cm za ${one('Hydro', '205').p}, 225 cm za ${one('Hydro', '225').p}\n– Hydro + Air – navíc 12 vzduchových trysek, zateplený sud a výběr barvy vany: 205 cm za ${one('Hydro + Air', '205').p}, 225 cm za ${one('Hydro + Air', '225').p}\n– v ceně jsou kamna na dřevo (uvnitř nebo venku), komín s ochranou, schůdky a dřevěný obklad podle výběru\n– doprava a montáž ${shipP}, všechny ceny jsou včetně DPH`,
+      'Neplatíte nic předem, až při převzetí.', 'Jaká velikost by Vám vyhovovala – 205, nebo 225 cm? Odpovězte mi na tento e-mail, nebo napište, kdy Vám mohu zavolat.') },
+    { t: '«Пораджусь удома»', s: 'Nabídka na koupací sud – k rozhodnutí doma', f: modelPdf, b: wrap(
+      'posílám slíbenou nabídku, ať ji můžete v klidu projít doma. To nejdůležitější:', lines,
+      '– nic neplatíte předem, až když sud stojí u Vás\n– záruka 2 roky na celý sud, servisní technik přijede do 3 týdnů, pokud to dovolí počasí\n– na místě stačí rovná plocha, příjezd pro auto a zásuvka 230 V',
+      `Pokud budou jakékoli otázky, ráda na ně odpovím – e-mailem nebo po telefonu. Ozvu se ${day}`) },
+    { t: 'День 2–3: відповіді на питання', s: 'Odpovědi na nejčastější otázky k sudům', f: '', b: wrap(
+      'než se rozhodnete, posílám odpovědi na otázky, které dostáváme nejčastěji.', 'Musím platit předem? Ne. Hotově nebo převodem zaplatíte až při převzetí.',
+      `Co je v ceně sudu? Kamna na dřevo (uvnitř nebo venku), komín s ochranou, hydromasáž, LED, zateplené víko, nerezové obruče, schůdky a vypouštění. Doprava a montáž stojí ${shipP}.`,
+      'Jak dlouho trvá dodání? 1 až 3 týdny podle vytížení výroby. Přesný termín potvrdím po objednávce.', 'Jaká je záruka? 2 roky na celý sud. Servisní technik přijede do 3 týdnů, pokud to dovolí počasí.',
+      'Co potřebuji na místě? Rovnou plochu, příjezd pro auto a zásuvku 230 V pro hydromasáž a LED.', 'Máte jinou otázku? Odpovězte na tento e-mail, nebo mi napište, kdy Vám mohu zavolat.') },
+    { t: 'День 5: порівняння 205 і 225', s: '205, nebo 225 cm? Krátké srovnání', f: '', b: wrap(
+      'aby se Vám vybíralo snadněji, posílám krátké srovnání.',
+      '– 205 cm – pro 4 až 6 lidí, ideální pro rodinu nebo pár\n– 225 cm – větší sud pro větší společnost\n– Hydro – klasická hydromasáž, pokud Vám stačí\n– Hydro + Air – navíc perličková koupel (12 vzduchových trysek), zateplený sud a výběr barvy vany',
+      'Celkové ceny včetně dopravy, montáže a DPH:\n' + [['Hydro', '205'], ['Hydro', '225'], ['Hydro + Air', '205'], ['Hydro + Air', '225']].map(([k, z]) => `– ${k} ${z} cm – ${one(k, z).t}`).join('\n'),
+      'Napište mi, který Vás zaujal, a pošlu Vám nabídku přesně na něj.') },
+    { t: 'День 7: останній лист', s: 'Mám Vaši poptávku uzavřít?', f: '', b: wrap(
+      'několikrát jsem se Vám ozvala kvůli koupacímu sudu a nechci Vás obtěžovat. Pokud je pro Vás sud aktuální, stačí odpovědět „Ano“ a zavolám Vám. Pokud ne, poptávku uzavřu – a kdykoli později se mi můžete ozvat na tomto e-mailu nebo na čísle +420 721 439 444.') },
+    { t: 'Підтвердження замовлення', s: `Potvrzení objednávky – sud ${model}`, f: '', b: wrap(
+      'děkuji za objednávku. Shrnutí:', `${lines}\nVana ${CS_COLOR[d.color] || '[barva]'}, kamna ${CS_STOVE[d.stove] || '[uvnitř / venku]'}, obklad [typ]`,
+      'Platba při převzetí, hotově nebo převodem. Termín dodání 1 až 3 týdny – přesné datum Vám potvrdím.', 'Prosím, potvrďte mi to krátkou odpovědí „Ano“.') },
+    blank,
+  ];
+}
+
+const mailForm = $('mailForm');
+let mailLead = null, mailList = [], mailReady = false, mailBusy = false;
+async function openMail() {
+  if (!current) return;
+  if (pendingDeal) await save({});
+  if (!current) return;
+  mailLead = current; mailList = letters(mailLead);
+  const f = mailForm.elements, sk = isSk(mailLead);
+  $('mailErr').textContent = '';
+  f.to.value = mailLead.email || '';
+  f.tpl.innerHTML = mailList.map((x, i) => `<option value="${i}">${esc(x.t)}</option>`).join('');
+  const names = ['Hydro-Air-205', 'Hydro-Air-225', 'Hydro-205', 'Hydro-225'].map((n) => [`HotTubElite-${sk ? 'SK-' : ''}${n}.pdf`, n.replace(/-(\d+)$/, ' $1 см').replace('-', ' + ')]);
+  f.file.innerHTML = '<option value="">Без вкладення</option>' + [[sk ? 'HotTubElite-SK-ponuka.pdf' : 'HotTubElite-nabidka.pdf', 'Загальний каталог'], ...names].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  fillMail(0);
+  $('mailModal').hidden = false;
+  $('mailFrom').textContent = 'Перевіряю пошту…'; $('mailSend').disabled = true;
+  let info = {};
+  try { info = await api('GET', undefined, '/api/mail'); } catch { /* shown as not connected */ }
+  mailReady = Boolean(info.configured);
+  $('mailFrom').textContent = mailReady ? `Від: ${info.from}. Відповідь клієнта прийде в цю пошту.` : "Пошту ще не під'єднано: лист відкриється у вашій поштовій програмі, PDF додайте там самі.";
+  $('mailSend').textContent = mailReady ? 'Надіслати' : 'Відкрити в пошті';
+  $('mailSend').disabled = mailBusy;
+}
+function fillMail(i) {
+  const x = mailList[i], f = mailForm.elements;
+  f.subject.value = x.s; f.text.value = x.b; f.file.value = x.f;
+  const q = quote(leadOffer(mailLead)), amount = num(mailLead.amount), notes = [];
+  if (q.ok && amount && ![q.sum, q.total].includes(amount) && x.b.includes(csMoney(q.total, marketOf(mailLead)))) notes.push(`Увага: у заявці сума ${kc(amount)}, а за калькулятором ${kc(q.sum)} без доставки або ${kc(q.total)} з нею. Перевірте ціну в листі.`);
+  if (q.items.length) notes.push('У PDF моделі надруковано ціну без доплат, тому сам він не додається.');
+  if (isSk(mailLead)) notes.push('Шаблони чеською, для Словаччини окремих ще немає.');
+  $('mailNote').textContent = notes.join(' ');
+}
+mailForm.elements.tpl.onchange = (e) => fillMail(Number(e.target.value));
+$('mailCancel').onclick = () => { $('mailModal').hidden = true; };
+mailForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (mailBusy) return;
+  const f = mailForm.elements, to = f.to.value.trim(), subject = f.subject.value.trim(), text = f.text.value.trim(), id = mailLead.id;
+  const gap = (subject + '\n' + text).match(/\[[^\]\n]*\]/);
+  if (gap) { $('mailErr').textContent = `Заповніть або приберіть ${gap[0]}`; return; }
+  mailBusy = true; $('mailSend').disabled = true; $('mailErr').textContent = '';
+  try {
+    if (to !== (mailLead.email || '')) { mailLead = (await api('PATCH', { id, email: to })).lead; replaceLead(mailLead); }
+    if (!mailReady) {
+      location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text.replace(/\n/g, '\r\n'))}`;
+      if (current && current.id === id) openLead(id);
+      return;
+    }
+    $('mailSend').textContent = 'Надсилаю…';
+    const { lead } = await api('POST', { id, subject, text, files: f.file.value ? [f.file.value] : [] }, '/api/mail');
+    if (lead) replaceLead(lead);
+    render();
+    if (mailLead.id === id) $('mailModal').hidden = true;
+    if (current && current.id === id) { openLead(id); $('saved').textContent = lead ? 'Лист надіслано ✓' : 'Лист надіслано, але в коментарі не записався'; }
+  } catch (err) {
+    $('mailErr').textContent = { mail_auth: 'Gmail не прийняв пароль додатка. Перевірте налаштування пошти.', bad_email: 'Перевірте адресу клієнта', mail_failed: 'Пошта повернула помилку. Перед повтором гляньте «Надіслані» в Gmail.' }[err.message] || 'Немає відповіді. Перед повтором гляньте «Надіслані» в Gmail.';
+  } finally {
+    mailBusy = false; $('mailSend').disabled = false; $('mailSend').textContent = mailReady ? 'Надіслати' : 'Відкрити в пошті';
+  }
+});
+
 /* ---------- CSV ---------- */
 $('csvBtn').addEventListener('click', () => {
   const cols = [['createdAt', 'Дата'], ['name', "Ім'я"], ['phone', 'Телефон'], ['email', 'E-mail'], ['city', 'Місто'], ['model', 'Модель'],
     ['status', 'Статус'], ['lostReason', 'Причина відмови'], ['amount', 'Сума'], ['extras', 'Доплати'], ['month', 'На місяць'], ['nextAction', 'Наступний крок'], ['nextContact', 'Коли'],
     ['source', 'Джерело'], ['channel', 'Канал'], ['referrer', 'Перейшов з'], ['landing', 'Перша сторінка'], ['utm_campaign', 'Кампанія'], ['utm_content', 'Креатив'], ['comments', 'Коментарі']];
-  const val = (l, c) => c === 'extras' ? Object.entries(l.deal?.extras || {}).map(([id, n]) => (EXTRA_LIST.find((x) => x.id === id)?.t || id) + (n > 1 ? ' × ' + n : '')).join(', ') : c === 'channel' ? channelOf(l) : c === 'month' ? (monthOf(l) === 'none' ? '' : monthOf(l)) : c === 'status' ? STATUS[l.status] : c === 'model' ? modelOf(l) : c === 'source' ? (SOURCES[l.source] || 'Сайт')
+  const val = (l, c) => c === 'extras' ? Object.entries(l.deal?.extras || {}).map(([id, n]) => (id === 'delivery' ? 'Доставка й монтаж' : EXTRA_LIST.find((x) => x.id === id)?.t || id) + (n > 1 ? ' × ' + n : '')).join(', ') : c === 'channel' ? channelOf(l) : c === 'month' ? (monthOf(l) === 'none' ? '' : monthOf(l)) : c === 'status' ? STATUS[l.status] : c === 'model' ? modelOf(l) : c === 'source' ? (SOURCES[l.source] || 'Сайт')
     : c.startsWith('utm_') ? (l.utm || {})[c] : c === 'comments' ? commentsOf(l).map((x) => `${x.author}: ${x.text}`).join(' | ')
     : c === 'createdAt' ? fmt(l.createdAt) : l[c];
   const cell = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
@@ -947,7 +1200,7 @@ $('csvBtn').addEventListener('click', () => {
 });
 
 // Pick up new leads without a manual refresh, but never while someone is working in a lead.
-setInterval(() => { if (key && !current && $('addModal').hidden && !document.hidden) load().catch(() => {}); }, 5 * 60000); // every 5 min: each read is a paid Blob operation
+setInterval(() => { if (key && !current && $('addModal').hidden && $('mailModal').hidden && !document.hidden) load().catch(() => {}); }, 5 * 60000); // every 5 min: each read is a paid Blob operation
 
 if (key && me) load().catch(() => showLogin('Не вдалося завантажити заявки, увійдіть ще раз')); else showLogin();
 </script>
