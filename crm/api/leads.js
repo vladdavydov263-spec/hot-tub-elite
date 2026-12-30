@@ -8,7 +8,10 @@ import {
   parseBody, blankLead, phoneKey, STATUSES,
 } from './_lib.js';
 
-const DEAL_FIELDS = { size: 20, kit: 30, color: 30, stove: 30, cladding: 60, delivery: 10, paid: 20 };
+const DEAL_FIELDS = { size: 20, kit: 30, color: 30, stove: 30, cladding: 60, delivery: 10, paid: 20, basePrice: 12 };
+// Configurator extras: { id: quantity }. Ids and prices live in index.html (EXTRAS).
+const cleanExtras = (x) => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).slice(0, 40)
+  .map(([id, n]) => [id, Math.min(20, Math.floor(Number(n)) || 0)]).filter(([id, n]) => /^[a-z0-9_]{1,30}$/.test(id) && n > 0));
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -86,6 +89,7 @@ export default async function handler(req, res) {
     for (const [k, limit] of Object.entries(DEAL_FIELDS)) {
       if (body.deal[k] !== undefined) lead.deal[k] = clean(body.deal[k], limit);
     }
+    if (body.deal.extras !== undefined) lead.deal.extras = cleanExtras(body.deal.extras);
   }
   const text = cleanText(body.comment, 4000);
   if (text) lead.comments.push({ at: now, author, text });
