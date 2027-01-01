@@ -61,6 +61,11 @@ td{font-variant-numeric:tabular-nums}
 .num{white-space:nowrap}
 .note{color:var(--muted);font-size:15px}
 
+/* "ask for this model" buttons under a price table */
+.ask{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 10px}
+.btn-line{border:2px solid var(--ink)}
+.btn-line:hover{background:var(--haze)}
+
 .next{margin:56px 0;padding:0;list-style:none;border-top:3px solid var(--ink)}
 .next li{margin:0;border-bottom:1px solid var(--line)}
 .next a{display:block;padding:16px 0;font-weight:700;text-decoration:none}

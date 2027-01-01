@@ -42,6 +42,10 @@
 
   var form = document.getElementById('leadForm');
   if (!form) return;
+  // Buttons next to the prices open the form with that model already chosen.
+  document.querySelectorAll('a[data-model]').forEach(function (a) {
+    a.addEventListener('click', function () { form.elements.model.value = a.dataset.model; });
+  });
   var CRM = 'https://hte-crm.vercel.app/api/lead';
   var RELAY = 'https://hte-crm.vercel.app/api/notify'; // Telegram fallback
   var btn = document.getElementById('lf-submit');
