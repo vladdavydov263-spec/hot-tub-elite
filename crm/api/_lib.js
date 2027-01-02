@@ -129,6 +129,14 @@ export function channelOf({ referrer = '', utm = {}, fbclid = '', gclid = '', gb
   return 'Інше: ' + host;
 }
 
+// Ad tags in one line: campaign / ad set / ad / placement (our ads put them into utm_source, _medium, _campaign, _content).
+// A Facebook click id without UTM is said out loud: an ordinary post or profile link gives the same picture.
+export function tagsOf({ utm = {}, fbclid = '' }) {
+  const tags = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].map((k) => utm[k]).filter(Boolean);
+  if (tags.length) return tags.join(' / ');
+  return fbclid ? 'немає, видно лише перехід із Facebook або Instagram' : '';
+}
+
 // "2027-03" or empty.
 export const cleanMonth = (value) => (/^20\d{2}-(0[1-9]|1[0-2])$/.test(value) ? value : '');
 

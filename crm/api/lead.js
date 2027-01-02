@@ -1,7 +1,7 @@
 // Public endpoint: the landing page POSTs a lead here.
 // A repeat from the same phone number is added to the existing lead instead of creating a duplicate.
 import { sendLeadEvent } from './_capi.js';
-import { saveLead, readAllLeads, clean, phoneKey, parseBody, blankLead, channelOf } from './_lib.js';
+import { saveLead, readAllLeads, clean, phoneKey, parseBody, blankLead, channelOf, tagsOf } from './_lib.js';
 import { sendTelegram } from './_telegram.js';
 
 const ORIGINS = [
@@ -20,13 +20,15 @@ function cors(req, res) {
 
 // The page sends notify: true and leaves the Telegram message to us, so a lead cannot reach the CRM
 // and miss the group. Older cached copies of the page omit the flag and call /api/notify themselves.
-async function forwardToTelegram(body, saved, incoming, channel) {
+async function forwardToTelegram(body, saved, incoming, channel, tags) {
   const sent = await sendTelegram({
     ...incoming,
     model: [clean(body.market, 10) || 'CZ', incoming.model].filter(Boolean).join(' · '),
     message: [incoming.city && 'Obec/PSČ: ' + incoming.city, incoming.message].filter(Boolean).join(' | '),
     page: clean(body.page, 300),
     channel,
+    tags,
+    landing: clean(body.landing, 300).split('?')[0],
   }, 2);
   if (!sent) {
     saved.comments = [...(saved.comments || []), {
@@ -73,6 +75,7 @@ export default async function handler(req, res) {
     wbraid: clean(body.wbraid, 300),
   };
   const channel = channelOf({ ...source, utm });
+  const tags = tagsOf({ ...source, utm });
   const notify = body.notify === true && !trapped;
   const now = new Date().toISOString();
   const incoming = {
@@ -91,6 +94,7 @@ export default async function handler(req, res) {
       const parts = [incoming.model, incoming.city, incoming.message].filter(Boolean).join(' · ');
       existing.comments = [...(existing.comments || []), {
         at: now, author: 'Сайт', text: 'Повторна заявка з сайту' + (parts ? ': ' + parts : '') + '. Джерело: ' + channel
+          + (tags ? ' · мітки: ' + tags : '')
           + (source.landing ? ' · перша сторінка ' + source.landing.split('?')[0] : ''),
       }];
       if (!existing.email && incoming.email) existing.email = incoming.email;
@@ -98,7 +102,7 @@ export default async function handler(req, res) {
       existing.updatedAt = now;
       await saveLead(existing);
       const [telegram, capi] = await Promise.all([
-        notify ? forwardToTelegram(body, existing, incoming, 'повторна заявка · ' + channel) : false,
+        notify ? forwardToTelegram(body, existing, incoming, 'повторна заявка · ' + channel, tags) : false,
         trapped ? 'skipped_trap' : sendLeadEvent(req, body, { ...existing, ...incoming }),
       ]);
       return res.status(200).json({ ok: true, repeat: true, telegram, capi });
@@ -116,7 +120,7 @@ export default async function handler(req, res) {
     if (trapped) lead.comments = [...(lead.comments || []), { at: now, author: 'Сайт', text: TRAP_NOTE }];
     await saveLead(lead);
     const [telegram, capi] = await Promise.all([
-      notify ? forwardToTelegram(body, lead, incoming, channel) : false,
+      notify ? forwardToTelegram(body, lead, incoming, channel, tags) : false,
       trapped ? 'skipped_trap' : sendLeadEvent(req, body, lead),
     ]);
     return res.status(200).json({ ok: true, telegram, capi });
