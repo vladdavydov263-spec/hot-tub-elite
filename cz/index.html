@@ -80,6 +80,11 @@ p{margin:0 0 14px}
 .price b{font-weight:750;font-variation-settings:"wdth" 88;font-size:clamp(28px,2.6vw,38px);line-height:1.1}
 .price span{color:var(--mist)}
 .cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.leden{display:block;max-width:31em;margin:0 0 20px;padding:12px 18px;border:2px solid var(--lamp);border-radius:4px;background:rgba(20,58,28,.82);color:#fff;text-decoration:none;line-height:1.4}
+.leden[hidden]{display:none}
+.leden:hover{background:var(--dusk-2)}
+.leden b{display:block;color:var(--lamp);font-size:20px;font-weight:750;line-height:1.25;margin-bottom:4px}
+.leden span{display:block}
 
 /* same garden by day, with what you see on the photo */
 .day{padding:clamp(56px,7vw,104px) 0}
@@ -214,6 +219,7 @@ footer a:hover{color:#fff}
   .hero-img:after{background:linear-gradient(0deg,var(--dusk),transparent 45%)}
   .hero .wrap{padding-top:0;margin-top:-34px;padding-bottom:44px}
   .hero .what{margin-bottom:10px}.hero .lead{margin:18px 0}
+  .hero:has(.leden:not([hidden])) .hero-img{height:min(32svh,300px)}.hero:has(.leden:not([hidden])) .lead{margin:12px 0}.hero:has(.leden:not([hidden])) .price{margin-bottom:14px}
   .day .wrap,.heat,.order .grid{grid-template-columns:1fr}
   .heat .fire img{height:auto;aspect-ratio:4/5}
   .heat .txt{padding:36px var(--pad) 52px}
@@ -226,6 +232,7 @@ footer a:hover{color:#fff}
   body{padding-bottom:0}
   .top .btn{display:none}
   .cta-row .btn{flex:1 1 100%}
+  .leden{padding:12px 14px}.leden b{font-size:18px}
   .duo{grid-template-columns:1fr}
   .duo>div,.duo>div:first-child{padding:22px 0 26px}
   .duo>div+div{border-left:0;border-top:3px solid var(--ink);padding-left:0}
@@ -262,6 +269,9 @@ footer a:hover{color:#fff}
     <h1><span class="what">Koupací sud s hydromasáží</span> <span class="say">Nejdřív sud, <br>potom peníze.</span></h1>
     <p class="lead">Přivezeme ho z Polska až k vám. Zaplatíte, když stojí na vaší zahradě. Zálohu nechceme.</p>
     <p class="price"><b>od 65 000 Kč</b><span>včetně DPH, doprava do ČR 7 500 Kč</span></p>
+    <!-- January offer, CZ only. Update the number after each sale; it hides itself on 1 Feb 2027 (Prague). -->
+    <a class="leden js-ask" id="leden" data-model="Hydro + Air 205 cm" href="#poptavka" hidden><b>Lednová nabídka: zbývá 20&nbsp;sudů</b><span>Hydro + Air, 205 cm: 69&nbsp;700&nbsp;Kč.</span><span>S&nbsp;dopravou do ČR 77&nbsp;200&nbsp;Kč.</span></a>
+    <script>document.getElementById('leden').hidden = Date.now() >= Date.parse('2027-02-01T00:00:00+01:00');</script>
     <div class="cta-row">
       <a class="btn btn-lamp" href="#poptavka">Chci nabídku <span class="arr" aria-hidden="true">→</span></a>
       <a class="btn btn-ghost" href="#modely">Ceny a modely</a>
@@ -295,7 +305,7 @@ footer a:hover{color:#fff}
       <div><figure><img src="img/v2/hydro.jpg" alt="Vana modelu Hydro s hydromasážními tryskami ve stěně" width="1100" height="734" loading="lazy"><figcaption>Trysky hydromasáže jsou ve stěně vany</figcaption></figure><h3>Hydro</h3><p>8 hydromasážních trysek. Barva vany je bez výběru.</p><table><thead><tr><th scope="col">Průměr</th><th scope="col">Sud</th><th scope="col">S dopravou do ČR</th></tr></thead><tbody><tr><th scope="row">205 cm</th><td>65 000 Kč</td><td>72 500 Kč</td></tr><tr><th scope="row">225 cm</th><td>70 000 Kč</td><td>77 500 Kč</td></tr></tbody></table><a class="btn btn-ghost js-ask" data-model="Hydro 205 cm" href="#poptavka">Chci Hydro</a></div>
       <div><figure><img src="img/v2/hydro-air.jpg" alt="Vana modelu Hydro + Air s malými vzduchovými tryskami v sedáku" width="1100" height="734" loading="lazy"><figcaption>Malé trysky v sedáku pouštějí vzduch</figcaption></figure><h3>Hydro + Air</h3><p>Navíc 12 vzduchových trysek, zateplený sud a vana v bílé, modré, černé nebo šedé.</p><table><thead><tr><th scope="col">Průměr</th><th scope="col">Sud</th><th scope="col">S dopravou do ČR</th></tr></thead><tbody><tr><th scope="row">205 cm</th><td>69 700 Kč</td><td>77 200 Kč</td></tr><tr><th scope="row">225 cm</th><td>75 500 Kč</td><td>83 000 Kč</td></tr></tbody></table><a class="btn btn-main js-ask" data-model="Hydro + Air 205 cm" href="#poptavka">Chci Hydro + Air</a></div>
     </div>
-    <p class="both">Oba modely mají LED osvětlení, zateplené víko, kamna na dřevo podle výběru, komín s krytem, schůdky a výpusť. Podrobně: <a href="koupaci-sud-cena/">ceny s dopravou</a>, <a href="hydromasaz-nebo-hydro-air/">rozdíl mezi Hydro a Hydro + Air</a>.</p>
+    <p class="both">Oba modely mají LED osvětlení, zateplené víko, kamna na dřevo podle výběru, komín s krytem, schůdky a výpusť. V ceně je smrkový obklad, termodřevo a kompozit jsou za příplatek. Podrobně: <a href="koupaci-sud-cena/">ceny s dopravou</a>, <a href="hydromasaz-nebo-hydro-air/">rozdíl mezi Hydro a Hydro + Air</a>.</p>
   </div>
 </section>
 
@@ -454,8 +464,8 @@ const GCLID = (() => {
 document.getElementById('year').textContent = new Date().getFullYear();
 
 // WhatsApp clicks: Contact, not Lead, so the Lead optimisation stays clean.
-// Mobile sticky CTA shows only once the hero buttons are out of view.
-new IntersectionObserver(([e]) => document.body.classList.toggle('past-hero', !e.isIntersecting)).observe(document.querySelector('.hero .cta-row'));
+// Mobile sticky CTA shows only once the hero buttons are scrolled past (not while they are still below the fold).
+new IntersectionObserver(([e]) => document.body.classList.toggle('past-hero', !e.isIntersecting), { rootMargin: '0px 0px 100000px 0px' }).observe(document.querySelector('.hero .cta-row'));
 new IntersectionObserver(([e]) => document.body.classList.toggle('at-form', e.isIntersecting)).observe(document.getElementById('leadForm'));
 document.querySelectorAll('.js-wa').forEach(a => a.addEventListener('click', () => { if (window.fbq) window.fbq('track', 'Contact', { content_name: 'whatsapp' }); }));
 document.querySelectorAll('.js-ask').forEach(a => a.addEventListener('click', () => {
